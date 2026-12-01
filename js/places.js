@@ -72,6 +72,9 @@ const PLACES = [
   { name: 'The Ice Rink', icon: '⛸️', icy: true, sky: ['#0d47a1', '#64b5f6'], ground: '#e1f5fe', path: null,
     people: ['🚶', '🚶‍♀️', '🧍', '🧍‍♀️', '🏃', '🏃‍♀️', '💃'], props: ['☕', '🧣', '🧤', '🏒'],
     deco: [[0.06, 0.85, '🌲', 40], [0.94, 0.85, '🌲', 40], [0.5, 0.97, '🧤', 18]] },
+  { name: 'Blossom Garden', icon: '🌸', windy: true, sky: ['#f8bbd0', '#fff3e0'], ground: '#9ccc65', path: '#d7ccc8',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🍡', '🍵', '🎐', '🌸'],
+    deco: [[0.08, 0.85, '🪨', 30], [0.92, 0.86, '🎋', 40], [0.6, 0.96, '🌷', 22]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -119,6 +122,31 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'Blossom Garden') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    for (let i = 0; i < 6; i++) {                                                    // blossom trees
+      const tx = (i + 0.5) * W / 6, th = hz * (0.35 + (i % 2) * 0.1);
+      ctx.fillStyle = '#6d4c41'; ctx.fillRect(tx - 4, hz - th, 8, th);
+      ctx.fillStyle = i % 2 ? '#f48fb1' : '#f8bbd0';
+      for (const [dx, dy, r] of [[0, -1, 1], [-0.8, -0.6, 0.8], [0.8, -0.6, 0.8]]) {
+        ctx.beginPath(); ctx.arc(tx + dx * th * 0.35, hz - th + dy * th * 0.25, th * 0.3 * r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const py = hz + (top - hz) * 0.62, pw = Math.min(W * 0.22, 160);                 // the koi pond
+    ctx.fillStyle = '#4fc3f7'; ctx.beginPath(); ctx.ellipse(W * 0.78, py, pw, pw * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    if (!lowPower) {
+      emoji('🐟', W * 0.78 + Math.cos(now * 0.8) * pw * 0.6, py + Math.sin(now * 0.8) * pw * 0.12, 18, Math.sin(now * 0.8) > 0);
+      emoji('🐠', W * 0.78 - Math.cos(now * 0.6) * pw * 0.5, py - Math.sin(now * 0.6) * pw * 0.1, 16, Math.sin(now * 0.6) < 0);
+    }
+    ctx.strokeStyle = '#e53935'; ctx.lineWidth = 6; ctx.beginPath();                  // a little red bridge over it
+    ctx.arc(W * 0.78, py + pw * 0.2, pw * 0.4, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    if (!lowPower) {                                                                  // petals blowing in the wind
+      for (let i = 0; i < 10; i++) {
+        const x = ((i * 157 + now * (40 + wind * 0.8)) % (W + 40) + W + 40) % (W + 40) - 20, y = ((i * 71) + now * 30) % top;
+        emoji('🌸', x, y, 12);
+      }
+    }
+  }
   if (here.name === 'The Ice Rink') {
     const top = pocketTop(), now = performance.now() / 1000;
     for (let i = 0; i < 9; i++) emoji('🌲', (i + 0.5) * W / 9, hz - 18, Math.min(44, hz * 0.35));   // snowy pine trees behind
@@ -568,5 +596,6 @@ const BOSSES = {
   'The Volcano':  ['🦖', 'Lava Rex', '🔥'],
   'The Space Station': ['🤖', 'Mega Robot', '📡'],
   'The Ice Rink': ['🐧', 'Emperor Penguin', '👑'],
+  'Blossom Garden': ['🐼', 'Giant Panda', '🎋'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
