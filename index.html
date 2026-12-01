@@ -75,6 +75,8 @@ const ANIMALS = [
     price: 600, shopText: 'Silent poop: no dodging, and umbrellas don\'t help' },
   { name: 'Squirrel', emoji: '🐿️', food: '🌰', foodName: 'acorns', maxAmmo: 2, perFood: 1, splat: 28, speed: 1.1, traps: 3,
     price: 650, shopText: 'Buries 3 acorn traps that splat walkers' },
+  { name: 'T-Rex',    emoji: '🦖', food: '🍖', foodName: 'meat', maxAmmo: 2, perFood: 1, splat: 40, speed: 0.9, stomp: true,
+    price: 700, shopText: 'STOMP! Everyone trips and drops their umbrella' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -251,6 +253,7 @@ const REACTIONS = {
   Bee:      ['scared', ['BEES! 🐝', 'Not the bees!']],
   Owl:      ['curious', ['Hoo? 🦉', 'Who goes there?']],
   Squirrel: ['curious', ['A squirrel! 🐿️', 'So fluffy!']],
+  'T-Rex':  ['scared',  ['A DINOSAUR! 🦖', 'RUN!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -468,6 +471,14 @@ function land(p) {
   if (ANIMALS[p.animal].freeze) freezeAround(p.tx, p.ty);   // penguin!
   if (ANIMALS[p.animal].stink) clouds.push({ x: p.tx, y: p.ty, r: 60, life: 3, got: new Set() });   // skunk!
   if (ANIMALS[p.animal].traps && !p.mini) for (let i = 0; i < ANIMALS[p.animal].traps; i++) traps.push({ x: Math.max(20, Math.min(W - 20, p.tx + (i - 1) * 70)), y: p.ty, life: 8 });   // squirrel: acorn traps
+  if (ANIMALS[p.animal].stomp && !p.mini) {            // t-rex: STOMP! everyone trips for a moment and drops their umbrella
+    for (const q of people) {
+      if (q.hit || q.boss) continue;
+      q.pause = Math.max(q.pause || 0, 1.8); q.dodgeTime = 0;
+      if (q.umbrella) { q.umbrella = false; addText(q.x, q.y - 90 * q.scale, '☂️ Oops!', '#9ff'); }
+    }
+    shake = 0.5; addText(p.tx, p.ty - 70, 'STOMP! 🦖', '#ffab40');
+  }
   if (ANIMALS[p.animal].storm && !p.stormDrop) storms.push({ x: p.tx, y: p.ty, life: 3, next: 0, animal: p.animal });   // whale: a poop storm!
   if (ANIMALS[p.animal].pull && !p.pulled) pullTogether(p);   // frog: yank everyone nearby, then splat them
   if (ANIMALS[p.animal].slowmo) { slowmoTime = 4; addText(p.tx, p.ty - 70, 'Sloooow... 🐢', '#b2ebf2'); }   // turtle: slow-mo
@@ -621,6 +632,7 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
 // Skunk stink clouds hang around for a few seconds. Anyone who walks in gets splatted (once per cloud).
 let clouds = [], storms = [], slowmoTime = 0;
 let wind = 0, windTimer = 0;                            // Blossom Garden: a breeze pushes poops sideways
+let shake = 0;                                          // T-Rex stomp: the screen shakes for a moment
 // Whale storms rain little poops around the spot for a few seconds (the drops don't make new storms).
 function updateStorms(dt) {
   for (const s of storms) {
@@ -1392,6 +1404,7 @@ function update(dt) {
   hungryShake = Math.max(0, hungryShake - dt);
   if (toast && (toast.time -= dt) <= 0) toast = null;
   updateConfetti(dt);
+  if (shake > 0) { shake = Math.max(0, shake - dt); canvas.style.transform = shake > 0 && !lowPower ? `translate(${(Math.random() - 0.5) * 10}px, ${(Math.random() - 0.5) * 10}px)` : ''; }   // stomp shake
   if (spin && !spin.done && (spin.t += dt) >= SPIN_TIME) finishSpin();   // the daily spin wheel
   for (const t of texts) { t.life -= dt; t.y -= 40 * dt; }
   texts = texts.filter(t => t.life > 0);
