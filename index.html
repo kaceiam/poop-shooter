@@ -63,6 +63,8 @@ const ANIMALS = [
     price: 300, shopText: 'Poop jumps to 2 more people nearby' },
   { name: 'Whale',    emoji: '🐳', food: '🦑', foodName: 'squid', maxAmmo: 2, perFood: 1, splat: 30, speed: 1.0, storm: true,
     price: 350, shopText: 'Makes a storm cloud that rains poop' },
+  { name: 'Frog',     emoji: '🐸', food: '🪰', foodName: 'flies', maxAmmo: 2, perFood: 1, splat: 34, speed: 1.1, pull: true,
+    price: 400, shopText: 'Pulls people together, then splats them' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -231,6 +233,7 @@ const REACTIONS = {
   Kangaroo: ['curious', ['Is that a kangaroo? 🦘', 'Boing?']],
   Dragon:   ['scared',  ['A DRAGON?! 🐉', 'Hot hot hot!']],
   Whale:    ['curious', ['A WHALE?! 🐳', 'Is it going to rain?']],
+  Frog:     ['curious', ['Ribbit? 🐸', 'A frog!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -433,6 +436,7 @@ function land(p) {
   if (ANIMALS[p.animal].freeze) freezeAround(p.tx, p.ty);   // penguin!
   if (ANIMALS[p.animal].stink) clouds.push({ x: p.tx, y: p.ty, r: 60, life: 3, got: new Set() });   // skunk!
   if (ANIMALS[p.animal].storm && !p.stormDrop) storms.push({ x: p.tx, y: p.ty, life: 3, next: 0, animal: p.animal });   // whale: a poop storm!
+  if (ANIMALS[p.animal].pull && !p.pulled) pullTogether(p);   // frog: yank everyone nearby, then splat them
   if (ANIMALS[p.animal].boomerang && !p.back) {        // kangaroo: the poop swoops back toward you
     const tx = p.tx + (p.sx - p.tx) * 0.75, ty = Math.min(pocketTop() - 20, p.ty + (p.sy - p.ty) * 0.75);
     poops.push({ sx: p.tx, sy: p.ty, tx, ty, t: 0, dur: 0.7, size: p.size, animal: p.animal, back: true, got: new Set() });
@@ -491,6 +495,22 @@ function rollSplat(s, dt) {
       if (strike(person, true, s.x, s.y)) sfx('eww');
     }
   }
+}
+
+// Frog: everyone near the splat gets pulled to it, then a second poop drops on the crowd.
+function pullTogether(p) {
+  let pulled = 0;
+  for (const person of people) {
+    if (person.hit || person.boss) continue;
+    const d = Math.hypot(person.x - p.tx, person.y - 35 * person.scale - p.ty);
+    if (d < 170) {
+      Object.assign(person, { pullTime: 0.6, pullX: p.tx + (Math.random() * 2 - 1) * 12, pullY: p.ty + 35 * person.scale, dodgeTime: 0 });
+      pulled++;
+    }
+  }
+  if (pulled) addText(p.tx, p.ty - 70, 'SLURP! 🐸', '#c5e1a5');
+  // the follow-up poop falls on the spot after the crowd gathers (it doesn't pull again)
+  poops.push({ sx: p.tx, sy: p.ty - 140, tx: p.tx, ty: p.ty, t: -0.6, dur: 0.3, size: p.size * 1.3, animal: p.animal, drop: true, pulled: true });
 }
 
 // Penguin ice poop: everyone near the splat freezes for 3 seconds (easy to hit, and they can't dodge).
@@ -1152,6 +1172,7 @@ function movePeople(dt) {
   for (const p of people) {
     if (p.flash) p.flash = Math.max(0, p.flash - dt);
     if (p.frozen > 0 && !p.hit) { p.frozen -= dt; continue; }   // stuck in an ice cube
+    if (p.pullTime > 0 && !p.hit) { p.pullTime -= dt; p.x += (p.pullX - p.x) * Math.min(1, dt * 8); p.y += (p.pullY - p.y) * Math.min(1, dt * 8); continue; }   // yanked by the frog
     if (p.dodgeTime > 0) {                             // quick hop sideways
       p.x += p.dodgeDir * p.dodgeSpeed * Math.min(dt, p.dodgeTime);
       p.dodgeTime -= dt;
