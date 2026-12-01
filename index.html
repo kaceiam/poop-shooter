@@ -26,7 +26,7 @@
 //   4. People, the boss, shooting, splats  - spawnPerson, spawnBoss, shoot, land, strike
 //   5. Achievements, stats, challenges, combos, power-ups
 //   6. Clicks and keys                     - the pointerdown and keydown handlers
-//   7. Game modes                          - normal, Boss Rush, Zen and 2 Players
+//   7. Game modes                          - normal, Boss Rush, Zen, Target practice, 2 Players, Free play
 //   8. update()                            - moves everything forward a little each frame
 //   9. Drawing                             - places, people, the pocket, menus, then draw()
 //  10. The game loop at the very bottom
@@ -374,7 +374,8 @@ function spawnPerson() {
   if (snowRider) speed *= 1.8;
   const golden = !umbrella && !skater && Math.random() < (surprise === 'golden' ? 1 / 12 : 1 / 50);   // rare golden people: worth 10!
   if (golden) speed *= 1.3;
-  people.push({
+  const target = mode === 'target' && (golden || Math.random() < 0.4);   // target practice: some people wear a 🎯
+  people.push({ target,
     x: dir === 1 ? -60 : W + 60, y, scale, dir, emoji: skater ? '🧍' : emoji, prop: umbrella || skater || golden ? null : prop,
     speed, points: golden ? 10 : runner || skater ? 3 : dodger || umbrella || snowRider ? 2 : 1, hit: false, bob: Math.random() * 6,
     hat: HATS[Math.floor(Math.random() * HATS.length)], golden,
@@ -545,6 +546,15 @@ function strike(person, countsForStreak, x, y, fromCloud) {
     sfx('boing');
     return false;
   }
+  if (mode === 'target' && !person.target && !person.boss) {   // target practice: oops, wrong person!
+    person.hit = true; person.dir = person.x < W / 2 ? -1 : 1; person.speed = 320; person.dodgeTime = 0; person.pause = 0; person.frozen = 0;
+    const lost = Math.min(2, score); score -= lost; levelScore = Math.max(0, levelScore - lost);
+    streak = 0; targetOops++;
+    addText(person.x, person.y - size - 10, 'Hey! No target! 😠', '#ff8a80');
+    addText(person.x, person.y - size - 40, '-' + lost, '#ff6b6b');
+    sfx('boing');
+    return true;
+  }
   if (countsForStreak) bumpStreak(x, y);
   if (tut === 1) tut = 2;
   if (person.boss && person.hp > 1) {                  // the boss needs 3 hits
@@ -569,7 +579,8 @@ function strike(person, countsForStreak, x, y, fromCloud) {
   person.hit = true;
   person.dir = person.x < W / 2 ? -1 : 1;              // run off the nearest side
   person.speed = 320; person.dodgeTime = 0; person.pause = 0; person.frozen = 0;   // splatted: run away!
-  const got = addPoints(person.points * (person.boss ? 1 : Math.min(3, streak)));   // boss is always 10
+  const pts = mode === 'target' && !person.golden && !person.boss ? 3 : person.points;   // every target is worth 3
+  const got = addPoints(pts * (person.boss ? 1 : Math.min(3, streak)));   // boss is always 10
   if (person.golden) unlock('golden');
   const words = person.golden ? ['MY GOLD!', 'NOT THE SPARKLES!'] : person.skater ? SKATER_YUCKS : person.hadUmbrella ? UMBRELLA_YUCKS : YUCKS;
   addText(person.x, person.y - size - 10, words[Math.floor(Math.random() * words.length)], '#fff');
@@ -631,6 +642,7 @@ const ACHIEVEMENTS = [
   { id: 'candy',   icon: '🍭', name: 'Sweet tooth', how: 'Reach Candy Town' },
   { id: 'haunted', icon: '👻', name: 'Brave explorer', how: 'Reach the haunted house' },
   { id: 'castle', icon: '🏰', name: 'Royal visitor', how: 'Reach the castle' },
+  { id: 'target30', icon: '🎯', name: 'Sharpshooter', how: 'Score 30 in Target practice' },
   { id: 'rush5',   icon: '👑', name: 'Boss buster', how: 'Beat 5 bosses in one Boss Rush' },
   { id: 'duo',     icon: '👥', name: 'Best friends', how: 'Finish a 2 Players game' },
   { id: 'zen50',   icon: '🧘', name: 'So relaxed', how: 'Splat 50 people in one Zen session' },
@@ -719,6 +731,7 @@ function drawStats() {
     ['🏆', 'Achievements', `${unlocked.size} of ${ACHIEVEMENTS.length}`],
     ['⭐', 'Best score', `${best} points · Level ${bestLevel}`],
     ['👑', 'Best Boss Rush', `${rushBest} bosses`],
+    ['🎯', 'Best Target practice', `${targetBest} points`],
   ], 'Tap to see your play calendar 📅', '#1b2a10');
 }
 
@@ -975,7 +988,7 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
     const mb = modeButtons().find(b => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
-    if (mb) { ({ rush: startRush, zen: startZen, duo: startDuo, free: () => { showPicker = true; } })[mb.id](); return; }   // Boss Rush, Zen or 2 Players
+    if (mb) { ({ rush: startRush, zen: startZen, target: startTarget, duo: startDuo, free: () => { showPicker = true; } })[mb.id](); return; }   // the mode buttons
     playAgain();
     return;
   }
@@ -1027,6 +1040,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'z' || e.key === 'Z') && onMenu && !menuOpen()) startZen();
   if ((e.key === 't' || e.key === 'T') && onMenu && !menuOpen()) startDuo();
   if ((e.key === 'f' || e.key === 'F') && onMenu && !menuOpen()) showPicker = true;
+  if ((e.key === 'g' || e.key === 'G') && onMenu && !menuOpen()) startTarget();   // G for target practice
   if ((e.key === ' ' || e.key === 'Enter') && state === 'duoReady') { beginDuoTurn(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && onMenu) {
     if (showNews) closeNews();
@@ -1057,18 +1071,24 @@ let mode = 'normal', rushBeaten = 0, rushBest = 0;
 try { rushBest = +localStorage.getItem('poopRushBest') || 0; } catch (e) {}
 // The mode buttons at the top left of the start and end screens (two rows on phones).
 const modeButtons = () => {
-  const list = [
-    { id: 'rush', text: '👑 Boss Rush', color: 'rgba(255,122,217,0.9)', w: 168 },
-    { id: 'zen',  text: '🧘 Zen',       color: 'rgba(79,195,247,0.9)',  w: 104 },
-    { id: 'duo',  text: '👥 2 Players', color: 'rgba(255,167,38,0.95)', w: 150 },
-    { id: 'free', text: '🗺️ Free play', color: 'rgba(102,187,106,0.95)', w: 150 },
+  const phone = W < 600;
+  const list = [                                        // w = [width on phones, width on bigger screens]
+    { id: 'rush',   text: '👑 Boss Rush', color: 'rgba(255,122,217,0.9)', w: [136, 168] },
+    { id: 'zen',    text: '🧘 Zen',       color: 'rgba(79,195,247,0.9)',  w: [84, 104] },
+    { id: 'target', text: '🎯 Target',    color: 'rgba(239,83,80,0.95)',  w: [48, W >= 900 ? 124 : 52] },
+    { id: 'duo',    text: '👥 2 Players', color: 'rgba(255,167,38,0.95)', w: [138, 150] },
+    { id: 'free',   text: '🗺️ Free play', color: 'rgba(102,187,106,0.95)', w: [132, 150] },
   ];
-  let x = 12, y = 12;
-  if (W < 600) [146, 96, 138, 132].forEach((w, i) => list[i].w = w);   // a bit narrower on phones so they fit in two rows
-  for (const b of list) {
-    if (W < 600 && x + b.w > W - 70) { x = 12; y += 48; }   // wrap to a second row on narrow screens
-    Object.assign(b, { x, y, h: 40 }); x += b.w + 8;
-  }
+  const rows = phone ? [list.slice(0, 3), list.slice(3)] : [list];   // two rows on phones
+  rows.forEach((row, r) => {
+    const want = row.reduce((t, b) => t + b.w[phone ? 0 : 1], 0), gaps = 8 * (row.length - 1);
+    const k = Math.min(1, (W - (phone ? 82 : 120) - gaps) / want);   // squeeze a little so they miss the 🎉 and 🔊 buttons
+    let x = 12;
+    for (const b of row) {
+      Object.assign(b, { x, y: 12 + r * 48, w: Math.floor(b.w[phone ? 0 : 1] * k), h: 40 }); x += b.w + 8;
+      if (b.id === 'target' && b.w < 100) b.text = '🎯';   // just the picture when the button is small
+    }
+  });
   return list;
 };
 function startRush() {
@@ -1077,6 +1097,16 @@ function startRush() {
   timeLeft = RUSH_TIME; people = [];
   spawnBoss();
   addText(W / 2, horizon() + 80, 'BOSS RUSH! Beat as many as you can!', '#ffe14d');
+}
+// ---- Target practice: only splat people with a 🎯 sign (3 points). Anyone else costs you 2! ----
+const TARGET_TIME = 60;
+let targetBest = 0, targetOops = 0;
+try { targetBest = +localStorage.getItem('poopTargetBest') || 0; } catch (e) {}
+function startTarget() {
+  startGame();
+  mode = 'target'; tut = 0; targetOops = 0;
+  timeLeft = TARGET_TIME; people = [];
+  addText(W / 2, horizon() + 80, '🎯 Only splat people with a target!', '#ff8a80');
 }
 // ---- Zen mode: no clock, no goals, no coins, no bests. Just splat for fun. ----
 let zenSplats = 0;
@@ -1142,6 +1172,7 @@ function drawPicker() {
 function playAgain() {                                 // "play again" keeps the same mode
   if (state === 'over' && mode === 'rush') startRush();
   else if (state === 'over' && mode === 'free') startFree(freeIdx);
+  else if (state === 'over' && mode === 'target') startTarget();
   else if (state === 'over' && mode === 'duo') startDuo();
   else startGame();
 }
@@ -1181,7 +1212,7 @@ const TUT_TEXT = {
   3: 'Your animal is hungry! Drag the food from the bowl to its mouth.',
   4: 'Switch animals with these buttons. Each animal levels up the more you use it!',
   5: '⭐ Tap power-ups, hit people quickly for 🔥 combos, and use big animals on sneaky people!',
-  6: 'On the start screen, try 👑 Boss Rush, 🧘 Zen and 👥 2 Players, and spend coins in the 🛒 shop!',
+  6: 'On the start screen, try 👑 Boss Rush, 🧘 Zen, 🎯 Target practice and 👥 2 Players, and spend coins in the 🛒 shop!',
 };
 function finishTutorial() {
   tut = 0; tutBox = null;
@@ -1293,6 +1324,13 @@ function update(dt) {
       sfx(newBest ? 'level' : 'end');
       return;
     }
+    if (mode === 'target') {                           // target practice keeps its own best
+      newBest = score > targetBest;
+      if (newBest) { targetBest = score; try { localStorage.setItem('poopTargetBest', targetBest); } catch (e) {} }
+      if (score >= 30) unlock('target30');
+      sfx(newBest ? 'level' : 'end');
+      return;
+    }
     newBest = score > best && score > 0;
     sfx(newBest ? 'level' : 'end');                     // happy tune for a new best, sad tune otherwise
     dailyEvent('points', score);
@@ -1337,7 +1375,7 @@ function update(dt) {
   updateClouds(dt);
   updateStorms(dt);
   slowmoTime = Math.max(0, slowmoTime - dt);
-  if (state === 'play' && !tut && mode !== 'rush' && mode !== 'duo' && mode !== 'free' && levelScore >= goal()) levelUp();
+  if (state === 'play' && !tut && mode !== 'rush' && mode !== 'duo' && mode !== 'free' && mode !== 'target' && levelScore >= goal()) levelUp();
   for (const s of splats) {
     s.life -= dt;
     if (Math.abs(s.vx) > 5) rollSplat(s, dt);        // rolling down the mountain, or a hedgehog poop
@@ -1421,6 +1459,7 @@ function drawHud() {
   else label(`⏱ ${Math.ceil(timeLeft)}`, hudX, 30, 26, timeLeft < 10 ? '#ff6b6b' : '#fff');
   if (mode === 'zen') label(`Splats: ${zenSplats}`, hudX, 62, 18, '#9ff');
   else if (mode === 'free') label(`🗺️ Free play`, hudX, 62, 18, '#a5d6a7');
+  else if (mode === 'target') label(`🎯 Only hit targets!`, hudX, 62, 18, '#ff8a80');
   else if (mode === 'duo') label(`👤 ${pName(duo.turn)}`, hudX, 62, 18, duo.turn === 1 ? '#40c4ff' : '#ff8a80');
   else if (mode === 'rush') label(`👑 Bosses beaten: ${rushBeaten}`, hudX, 62, 18, '#ff7ad9');
   else label(`Level ${level} · ${Math.min(levelScore, goal())}/${goal()}`, hudX, 62, 18, '#ffe14d');
@@ -1491,16 +1530,16 @@ function drawShop() {
 }
 // ---- How to play: 4 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01b';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01c';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🎯', 'Target practice', 'Only splat people with a target! (G)'],
+  ['🦔', 'Hedgehog', 'New in the shop: poop rolls like a bowling ball'],
+  ['🏰', 'The Castle', 'Towers, flags, a moat and the Castle Dragon'],
   ['🎁', 'Daily surprise', 'A new silly twist every day, like giant poops'],
   ['🐢', 'Turtle', 'New in the shop: everyone moves in slow motion'],
   ['👻', 'Haunted house', 'A spooky new place with the boss Big Boo'],
   ['🐸', 'Frog', 'New in the shop: pulls people together, then splats them'],
-  ['🏆', '10 new achievements', 'For Boss Rush, Zen, 2 Players, photos and more'],
   ['🗺️', 'Free play', 'Play in any place you have reached (F)'],
-  ['🍭', 'Candy Town', 'Gumdrop hills, a chocolate river and a Cupcake Giant'],
-  ['🔋', 'Low power', 'Smoother on slow phones (pause screen, or L)'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}
@@ -1703,6 +1742,7 @@ function draw() {
     if (p.skater) emoji('🛹', p.x, p.y + size * 0.04, size * 0.65, p.dir === 1);
     if (p.frozen > 0 && !p.hit) { ctx.globalAlpha = 0.55; emoji('🧊', p.x, p.y - size * 0.45, size * 0.95); ctx.globalAlpha = 1; }
     if ((party || surprise === 'hats') && !p.umbrella) emoji(p.hat, p.x, p.y - size * 1.0 - bob, size * 0.42);   // party hats!
+    if (p.target && !p.hit) emoji('🎯', p.x, p.y - size * (p.umbrella ? 1.5 : 1.3) - bob, size * 0.4);   // target practice sign
     if (p.hit) emoji('💩', p.x, p.y - size * 0.95 - bob, size * 0.45);   // poop on their head!
   }
   for (const pu of powerups) {
@@ -1783,6 +1823,7 @@ function draw() {
       const said = two ? `👤 ${pName(1)}: ${s1} points   ·   👤 ${pName(2)}: ${s2} points`
         : rush ? `You beat ${rushBeaten} giant boss${rushBeaten === 1 ? '' : 'es'}! (+${score} 🪙)`
         : mode === 'free' ? `Free play at ${place().name}: ${score} points (+${Math.floor(score / 2)} 🪙)`
+        : mode === 'target' ? `Target practice: ${score} points (+${score} 🪙) · ${targetOops} oops`
         : `You made it to Level ${level} and pooped on people for ${score} points (+${score} 🪙)`;
       y = para(said, W / 2, y + ss * 1.2, ts, '#fff', W - 32);
       if (two) {
@@ -1793,7 +1834,7 @@ function draw() {
         const pulse = 1 + Math.sin(performance.now() / 150) * 0.06;
         label('🎉 NEW BEST! 🎉', W / 2, y + ts * 0.4, ts * 1.2 * pulse, '#ffe14d');
       } else {
-        label(rush ? `Best boss rush: ${rushBest} bosses` : `Best: ${best} points · Level ${bestLevel}`, W / 2, y + ts * 0.4, ts, '#fff');
+        label(rush ? `Best boss rush: ${rushBest} bosses` : mode === 'target' ? `Best target practice: ${targetBest} points` : `Best: ${best} points · Level ${bestLevel}`, W / 2, y + ts * 0.4, ts, '#fff');
       }
       y = para(recapText(), W / 2, y + ts * 1.5, Math.min(16, W / 26), '#9ff', W - 24);   // what happened this round
       label('Click to play again', W / 2, Math.min(y + ts * 1.4, trophyLineY() - 82), Math.min(32, W / 16), '#ff7ad9');

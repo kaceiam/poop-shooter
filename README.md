@@ -19,6 +19,7 @@ A silly browser game by Kace. You've got an animal in your pocket. Squeeze it to
 8. On levels 3, 6, 9 and so on, a giant boss walks by. Hit it 3 times for 10 points! Every place has its own boss, like a giant snowman ☃️ on the mountain, a mega shark 🦈 at the reef and the Kraken 🦑 at the harbor.
    Want more bosses? Tap 👑 Boss Rush (top left of the start screen, or press B): 60 seconds of giant bosses, one after another, each faster than the last.
    Just want to relax? Tap 🧘 Zen (or press Z): no clock, no goals, just splat for fun. A new place every 20 splats. Tap 🏠 Done when you are finished.
+   Good aim? Tap 🎯 Target practice (or press G): 60 seconds where only people with a 🎯 sign count. Each one is worth 3, but splat someone without a target and you lose 2!
    Playing with a friend? Tap 👥 2 Players (or press T): take turns on the same screen, 30 seconds each, highest score wins. Tap ✏️ Change names to type in your names (they are saved).
    Want to play somewhere you have already been? Tap 🗺️ Free play (or press F), pick a place you have reached, and play 60 seconds there (no level goal, coins at half rate).
 9. Power-ups float down from the sky. Tap one to grab it: ⭐ double points, 💥 super poop (giant splats), or 🍱 full tummies (every animal reloaded).
