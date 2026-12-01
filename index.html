@@ -26,7 +26,7 @@
 //   4. People, the boss, shooting, splats  - spawnPerson, spawnBoss, shoot, land, strike
 //   5. Achievements, stats, challenges, combos, power-ups
 //   6. Clicks and keys                     - the pointerdown and keydown handlers
-//   7. Game modes                          - normal, Boss Rush, Zen, Target practice, 2 Players, Free play
+//   7. Game modes                          - normal, Boss Rush, Zen, Target practice, Survival, 2 Players, Free play
 //   8. update()                            - moves everything forward a little each frame
 //   9. Drawing                             - places, people, the pocket, menus, then draw()
 //  10. The game loop at the very bottom
@@ -599,6 +599,7 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
   gainXP(ANIMALS[current]);                            // the animal you're using gets closer to its next level
   if (mode === 'zen') { zenSplats++; if (zenSplats % 20 === 0) zenNextPlace(); }   // zen: somewhere new every 20 splats
   if (mode === 'zen' && zenSplats >= 50) unlock('zen50');
+  if (mode === 'survive') survivalSplat();
   const type = personType(person); round.types[type] = (round.types[type] || 0) + 1;
   unlock('first');
   person.hit = true;
@@ -675,6 +676,7 @@ const ACHIEVEMENTS = [
   { id: 'strike',   icon: '🎳', name: 'Bowling strike', how: 'Splat 3 people with one hedgehog roll' },
   { id: 'swarm',    icon: '🐝', name: 'Buzz off', how: 'All 3 bees in a swarm hit someone' },
   { id: 'perfect',  icon: '💯', name: 'Perfect aim', how: 'Score 15+ in Target practice with no oops' },
+  { id: 'survive50', icon: '🧟', name: 'Survivor', how: 'Score 50 in Survival' },
   { id: 'rush5',   icon: '👑', name: 'Boss buster', how: 'Beat 5 bosses in one Boss Rush' },
   { id: 'duo',     icon: '👥', name: 'Best friends', how: 'Finish a 2 Players game' },
   { id: 'zen50',   icon: '🧘', name: 'So relaxed', how: 'Splat 50 people in one Zen session' },
@@ -765,6 +767,7 @@ function drawStats() {
     ['⭐', 'Best score', `${best} points · Level ${bestLevel}`],
     ['👑', 'Best Boss Rush', `${rushBest} bosses`],
     ['🎯', 'Best Target practice', `${targetBest} points`],
+    ['🧟', 'Best Survival', `${surviveBest} points`],
     ['🏅', 'Free play medals', ['🥇', '🥈', '🥉'].map(e => Object.values(medals).filter(s => (medalFor(s) || [])[1] === e).length + ' ' + e).join('  ')],
   ], 'Tap to see your play calendar 📅', '#1b2a10');
 }
@@ -1023,7 +1026,7 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
     const mb = modeButtons().find(b => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
-    if (mb) { ({ rush: startRush, zen: startZen, target: startTarget, duo: startDuo, free: () => { showPicker = true; } })[mb.id](); return; }   // the mode buttons
+    if (mb) { ({ rush: startRush, zen: startZen, target: startTarget, survive: startSurvive, duo: startDuo, free: () => { showPicker = true; } })[mb.id](); return; }   // the mode buttons
     playAgain();
     return;
   }
@@ -1077,6 +1080,7 @@ addEventListener('keydown', e => {
   if ((e.key === 't' || e.key === 'T') && onMenu && !menuOpen()) startDuo();
   if ((e.key === 'f' || e.key === 'F') && onMenu && !menuOpen()) showPicker = true;
   if ((e.key === 'g' || e.key === 'G') && onMenu && !menuOpen()) startTarget();   // G for target practice
+  if ((e.key === 'v' || e.key === 'V') && onMenu && !menuOpen()) startSurvive();  // V for survival
   if ((e.key === ' ' || e.key === 'Enter') && state === 'duoReady') { beginDuoTurn(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && onMenu) {
     if (showNews) closeNews();
@@ -1111,9 +1115,10 @@ const modeButtons = () => {
   const list = [                                        // w = [width on phones, width on bigger screens]
     { id: 'rush',   text: '👑 Boss Rush', color: 'rgba(255,122,217,0.9)', w: [136, 168] },
     { id: 'zen',    text: '🧘 Zen',       color: 'rgba(79,195,247,0.9)',  w: [84, 104] },
-    { id: 'target', text: '🎯 Target',    color: 'rgba(239,83,80,0.95)',  w: [48, W >= 900 ? 124 : 52] },
+    { id: 'target', text: '🎯 Target',    color: 'rgba(239,83,80,0.95)',  w: [48, W >= 900 ? 124 : 52], icon: '🎯' },
     { id: 'duo',    text: '👥 2 Players', color: 'rgba(255,167,38,0.95)', w: [138, 150] },
     { id: 'free',   text: '🗺️ Free play', color: 'rgba(102,187,106,0.95)', w: [132, 150] },
+    { id: 'survive', text: '🧟 Survival', color: 'rgba(124,179,66,0.95)', w: [48, W >= 1000 ? 136 : 52], icon: '🧟' },
   ];
   const rows = phone ? [list.slice(0, 3), list.slice(3)] : [list];   // two rows on phones
   rows.forEach((row, r) => {
@@ -1122,7 +1127,7 @@ const modeButtons = () => {
     let x = 12;
     for (const b of row) {
       Object.assign(b, { x, y: 12 + r * 48, w: Math.floor(b.w[phone ? 0 : 1] * k), h: 40 }); x += b.w + 8;
-      if (b.id === 'target' && b.w < 100) b.text = '🎯';   // just the picture when the button is small
+      if (b.icon && b.w < 100) b.text = b.icon;          // just the picture when the button is small
     }
   });
   return list;
@@ -1133,6 +1138,28 @@ function startRush() {
   timeLeft = RUSH_TIME; people = [];
   spawnBoss();
   addText(W / 2, horizon() + 80, 'BOSS RUSH! Beat as many as you can!', '#ffe14d');
+}
+// ---- Survival: no clock, but if 5 people get past you without a splat, it's over. Faster every 15 splats. ----
+const SURVIVE_LIVES = 5;
+let survLives = 0, survSplats = 0, surviveBest = 0;
+try { surviveBest = +localStorage.getItem('poopSurviveBest') || 0; } catch (e) {}
+function startSurvive() {
+  startGame();
+  mode = 'survive'; tut = 0; survLives = SURVIVE_LIVES; survSplats = 0;
+  timeLeft = 30;                                       // the clock doesn't run in survival
+  addText(W / 2, horizon() + 80, "🧟 Survival! Don't let 5 people get away!", '#c5e1a5');
+}
+function personEscaped(p) {                            // someone walked off the screen without a splat
+  survLives--;
+  addText(p.x < W / 2 ? 110 : W - 110, p.y - 60, '😬 One got away!', '#ff8a80');
+  sfx('boing');
+  if (survLives <= 0) timeLeft = 0;                    // game over next frame
+}
+function survivalSplat() {                             // every 15 splats: faster people (and somewhere new every 2 waves)
+  if (++survSplats % 15) return;
+  level++; bossSpawned = false;
+  addText(W / 2, horizon() + 60, `🧟 Wave ${level}! ${place().icon} ${place().name}`, '#c5e1a5');
+  sfx('level');
 }
 // ---- Target practice: only splat people with a 🎯 sign (3 points). Anyone else costs you 2! ----
 const TARGET_TIME = 60;
@@ -1223,6 +1250,7 @@ function playAgain() {                                 // "play again" keeps the
   if (state === 'over' && mode === 'rush') startRush();
   else if (state === 'over' && mode === 'free') startFree(freeIdx);
   else if (state === 'over' && mode === 'target') startTarget();
+  else if (state === 'over' && mode === 'survive') startSurvive();
   else if (state === 'over' && mode === 'duo') startDuo();
   else startGame();
 }
@@ -1262,7 +1290,7 @@ const TUT_TEXT = {
   3: 'Your animal is hungry! Drag the food from the bowl to its mouth.',
   4: 'Switch animals with these buttons. Each animal levels up the more you use it!',
   5: '⭐ Tap power-ups, hit people quickly for 🔥 combos, and use big animals on sneaky people!',
-  6: 'On the start screen, try 👑 Boss Rush, 🧘 Zen, 🎯 Target practice and 👥 2 Players, and spend coins in the 🛒 shop!',
+  6: 'On the start screen, try 👑 Boss Rush, 🧘 Zen, 🎯 Target practice, 🧟 Survival and 👥 2 Players, and spend coins in the 🛒 shop!',
 };
 function finishTutorial() {
   tut = 0; tutBox = null;
@@ -1308,6 +1336,7 @@ function movePeople(dt) {
       p.bob += dt * (p.hit ? 18 : 8);
     }
   }
+  if (mode === 'survive' && state === 'play') for (const p of people) if (!p.hit && (p.x <= -120 || p.x >= W + 120)) personEscaped(p);
   people = people.filter(p => p.x > -120 && p.x < W + 120);
 }
 // Sneaky people watch the poop. Once it's partway there, if it's coming at them, they dash away.
@@ -1356,7 +1385,7 @@ function update(dt) {
     if (tut <= 2 && ANIMALS[current].ammo === 0 && poops.length === 0) tut = 3;
     if (tut >= 4) { tutTimer -= dt; if (tutTimer <= 0) { if (tut < 6) { tut++; tutTimer = 4.5; } else finishTutorial(); } }
   } else {
-    if (mode !== 'zen') timeLeft -= dt;               // zen mode has no clock
+    if (mode !== 'zen' && mode !== 'survive') timeLeft -= dt;   // zen and survival have no clock
   }
   if (timeLeft <= 0) {
     timeLeft = 0; state = 'over'; drag = null; texts = []; toast = null;
@@ -1381,6 +1410,13 @@ function update(dt) {
       if (newBest) { targetBest = score; try { localStorage.setItem('poopTargetBest', targetBest); } catch (e) {} }
       if (score >= 30) unlock('target30');
       if (score >= 15 && targetOops === 0) unlock('perfect');
+      sfx(newBest ? 'level' : 'end');
+      return;
+    }
+    if (mode === 'survive') {                          // survival keeps its own best too
+      newBest = score > surviveBest;
+      if (newBest) { surviveBest = score; try { localStorage.setItem('poopSurviveBest', surviveBest); } catch (e) {} }
+      if (score >= 50) unlock('survive50');
       sfx(newBest ? 'level' : 'end');
       return;
     }
@@ -1428,7 +1464,7 @@ function update(dt) {
   updateClouds(dt);
   updateStorms(dt);
   slowmoTime = Math.max(0, slowmoTime - dt);
-  if (state === 'play' && !tut && mode !== 'rush' && mode !== 'duo' && mode !== 'free' && mode !== 'target' && levelScore >= goal()) levelUp();
+  if (state === 'play' && !tut && mode !== 'rush' && mode !== 'duo' && mode !== 'free' && mode !== 'target' && mode !== 'survive' && levelScore >= goal()) levelUp();
   for (const s of splats) {
     s.life -= dt;
     if (Math.abs(s.vx) > 5) rollSplat(s, dt);        // rolling down the mountain, a hedgehog poop, or sliding on ice
@@ -1509,10 +1545,12 @@ function drawHud() {
   label(`Score: ${score}`, 16, 30, 26, '#fff', true, 'left');
   const hudX = W >= 600 ? W / 2 : W - 140;
   if (mode === 'zen') label('🧘 Zen', hudX, 30, 26, '#9ff');
+  else if (mode === 'survive') label('❤️'.repeat(Math.max(0, survLives)) + '🖤'.repeat(SURVIVE_LIVES - Math.max(0, survLives)), hudX, 30, 20, '#fff');
   else label(`⏱ ${Math.ceil(timeLeft)}`, hudX, 30, 26, timeLeft < 10 ? '#ff6b6b' : '#fff');
   if (mode === 'zen') label(`Splats: ${zenSplats}`, hudX, 62, 18, '#9ff');
   else if (mode === 'free') label(`🗺️ Free play`, hudX, 62, 18, '#a5d6a7');
   else if (mode === 'target') label(`🎯 Only hit targets!`, hudX, 62, 18, '#ff8a80');
+  else if (mode === 'survive') label(`🧟 Wave ${level}`, hudX, 62, 18, '#c5e1a5');
   else if (mode === 'duo') label(`👤 ${pName(duo.turn)}`, hudX, 62, 18, duo.turn === 1 ? '#40c4ff' : '#ff8a80');
   else if (mode === 'rush') label(`👑 Bosses beaten: ${rushBeaten}`, hudX, 62, 18, '#ff7ad9');
   else label(`Level ${level} · ${Math.min(levelScore, goal())}/${goal()}`, hudX, 62, 18, '#ffe14d');
@@ -1583,15 +1621,15 @@ function drawShop() {
 }
 // ---- How to play: 6 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01f';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01g';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🧟', 'Survival', "Don't let 5 people get away! (V)"],
+  ['⛸️', 'The Ice Rink', 'Every poop slides across the ice'],
   ['🏅', 'Medals', 'Win bronze, silver or gold in Free play'],
   ['🦉', 'Owl', 'New in the shop: silent poop nobody can dodge'],
   ['🛰️', 'Space Station', 'Floaty poops and the Mega Robot'],
   ['🎡', 'Daily spin', 'A free spin every day for coins or a hat'],
   ['🌋', 'The Volcano', 'Lava, smoke and sizzling poops. Boss: Lava Rex'],
-  ['🐝', 'Bee', 'New in the shop: a swarm chases 3 people'],
-  ['🏟️', 'The Stadium', 'The crowd does the wave! Boss: Mega Mascot'],
   ['🏰', 'The Castle', 'Towers, flags, a moat and the Castle Dragon'],
 ];
 let showNews = false;
@@ -1901,7 +1939,7 @@ function draw() {
     const s = Math.min(54, W / 11);
     if (state === 'title') {
       const ts = Math.max(15, Math.min(20, W / 28)), maxW = Math.min(W - 32, 700);
-      const short = H < 520;                           // short screens (like a sideways phone) get fewer words
+      const short = H < 520 || pocketTop() < 500;     // short screens (or a tall pocket) get fewer words
       const ss = short ? Math.min(s, H / 9) : s;
       const btnBottom = Math.max(...modeButtons().map(b => b.y + b.h));
       let y = Math.max(short ? H * 0.14 : H * 0.22, btnBottom + 10 + ss * 0.5);   // stay below the mode buttons
@@ -1926,11 +1964,12 @@ function draw() {
       const rush = mode === 'rush', two = mode === 'duo' && duo;
       const [s1, s2] = two ? duo.scores : [0, 0];
       const winner = two ? (s1 > s2 ? `${pName(1).toUpperCase()} WINS! 🏆` : s2 > s1 ? `${pName(2).toUpperCase()} WINS! 🏆` : "IT'S A TIE! 🤝") : '';
-      label(two ? winner : rush ? 'BOSS RUSH OVER!' : "TIME'S UP!", W / 2, y, ss, '#ffe14d', true, 'center', W - 24);
+      label(two ? winner : rush ? 'BOSS RUSH OVER!' : mode === 'survive' ? 'TOO MANY GOT AWAY!' : "TIME'S UP!", W / 2, y, ss, '#ffe14d', true, 'center', W - 24);
       const said = two ? `👤 ${pName(1)}: ${s1} points   ·   👤 ${pName(2)}: ${s2} points`
         : rush ? `You beat ${rushBeaten} giant boss${rushBeaten === 1 ? '' : 'es'}! (+${score} 🪙)`
         : mode === 'free' ? `Free play at ${place().name}: ${score} points (+${Math.floor(score / 2)} 🪙)`
         : mode === 'target' ? `Target practice: ${score} points (+${score} 🪙) · ${targetOops} oops`
+        : mode === 'survive' ? `Survival: you reached wave ${level} with ${score} points (+${score} 🪙)`
         : `You made it to Level ${level} and pooped on people for ${score} points (+${score} 🪙)`;
       y = para(said, W / 2, y + ss * 1.2, ts, '#fff', W - 32);
       if (two) {
@@ -1941,7 +1980,7 @@ function draw() {
         const pulse = 1 + Math.sin(performance.now() / 150) * 0.06;
         label('🎉 NEW BEST! 🎉', W / 2, y + ts * 0.4, ts * 1.2 * pulse, '#ffe14d');
       } else {
-        label(rush ? `Best boss rush: ${rushBest} bosses` : mode === 'target' ? `Best target practice: ${targetBest} points` : `Best: ${best} points · Level ${bestLevel}`, W / 2, y + ts * 0.4, ts, '#fff');
+        label(rush ? `Best boss rush: ${rushBest} bosses` : mode === 'target' ? `Best target practice: ${targetBest} points` : mode === 'survive' ? `Best survival: ${surviveBest} points` : `Best: ${best} points · Level ${bestLevel}`, W / 2, y + ts * 0.4, ts, '#fff');
       }
       y = para(recapText(), W / 2, y + ts * 1.5, Math.min(16, W / 26), '#9ff', W - 24);   // what happened this round
       label('Click to play again', W / 2, Math.min(y + ts * 1.4, trophyLineY() - 82), Math.min(32, W / 16), '#ff7ad9');

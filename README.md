@@ -20,6 +20,7 @@ A silly browser game by Kace. You've got an animal in your pocket. Squeeze it to
    Want more bosses? Tap 👑 Boss Rush (top left of the start screen, or press B): 60 seconds of giant bosses, one after another, each faster than the last.
    Just want to relax? Tap 🧘 Zen (or press Z): no clock, no goals, just splat for fun. A new place every 20 splats. Tap 🏠 Done when you are finished.
    Good aim? Tap 🎯 Target practice (or press G): 60 seconds where only people with a 🎯 sign count. Each one is worth 3, but splat someone without a target and you lose 2!
+Think you can hold them off? Tap 🧟 Survival (or press V): there's no clock, but if 5 people walk past without getting splatted, it's over. Every 15 splats the next wave comes faster (and somewhere new).
    Playing with a friend? Tap 👥 2 Players (or press T): take turns on the same screen, 30 seconds each, highest score wins. Tap ✏️ Change names to type in your names (they are saved).
    Want to play somewhere you have already been? Tap 🗺️ Free play (or press F), pick a place you have reached, and play 60 seconds there (no level goal, coins at half rate). Score 15, 30 or 50 points to win a 🥉 bronze, 🥈 silver or 🥇 gold medal for that place!
 9. Power-ups float down from the sky. Tap one to grab it: ⭐ double points, 💥 super poop (giant splats), or 🍱 full tummies (every animal reloaded).
