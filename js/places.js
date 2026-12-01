@@ -66,6 +66,9 @@ const PLACES = [
   { name: 'The Volcano', icon: '🌋', hot: true, sky: ['#4e342e', '#ff8a65'], ground: '#5d4037', path: '#3e2723',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🧯', '🔥', '🌶️', '🪨'],
     deco: [[0.08, 0.85, '🪨', 34], [0.9, 0.88, '🪨', 30], [0.55, 0.96, '🔥', 22]] },
+  { name: 'The Space Station', icon: '🛰️', indoor: true, lowGravity: true, sky: ['#263238', '#455a64'], ground: '#b0bec5', path: '#90a4ae',
+    people: ['🧑‍🚀', '👩‍🚀', '👨‍🚀', '🧑‍🚀', '🤖'], props: ['🔧', '🧃', '📡', '🔋'],
+    deco: [[0.08, 0.85, '🧯', 30], [0.92, 0.88, '📦', 30], [0.55, 0.96, '🔩', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -79,14 +82,14 @@ function drawSeason(here, hz, top) {
   const now = performance.now() / 1000;
   if (season === 'fall') {
     emoji('🎃', 0.36 * W, hz + 0.93 * (top - hz), 34); emoji('🎃', 0.8 * W, hz + 0.97 * (top - hz), 28);
-    if (here.underwater || here.name === 'The Moon') return;
+    if (here.underwater || here.name === 'The Moon' || here.name === 'The Space Station') return;
     for (let i = 0; i < 6; i++) {                                                   // falling leaves
       const x = ((i * 173) % W) + Math.sin(now + i) * 30, y = (now * (30 + i * 6) + i * 90) % top;
       emoji('🍂', x, y, 18);
     }
   } else if (season === 'winter') {
     emoji('🎄', 0.44 * W, hz + 0.95 * (top - hz), 44);
-    if (here.underwater || here.name === 'The Moon' || here.name === 'The Mall') return;
+    if (here.underwater || here.name === 'The Moon' || here.name === 'The Mall' || here.name === 'The Space Station') return;
     ctx.fillStyle = '#fff';                                                          // snow everywhere
     ctx.beginPath();                                                                 // all drawn in one go (faster)
     for (let i = 0; i < 35; i++) {
@@ -113,6 +116,25 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Space Station') {
+    const now = performance.now() / 1000;
+    ctx.strokeStyle = '#37474f'; ctx.lineWidth = 2;                                  // metal wall panels
+    for (let x = 0; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, hz); ctx.stroke(); }
+    const n = W < 600 ? 2 : 3;
+    for (let i = 0; i < n; i++) {                                                     // round windows with space outside
+      const wx = (i + 0.5) * W / n, wy = hz * 0.5, wr = Math.min(hz * 0.32, 70);
+      ctx.fillStyle = '#78909c'; ctx.beginPath(); ctx.arc(wx, wy, wr + 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#000014'; ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      for (let s = 0; s < 6; s++) ctx.fillRect(wx + Math.cos(s * 2.1 + i) * wr * 0.7, wy + Math.sin(s * 1.7 + i) * wr * 0.7, 2, 2);
+      if (i === 1) emoji('🌍', wx + wr * 0.2, wy + wr * 0.15, wr * 0.9);   // Earth!
+    }
+    for (let i = 0; i < Math.ceil(W / 60); i++) {                                     // blinking control lights
+      ctx.fillStyle = (Math.floor(now * 2 + i * 1.3) % 3) ? '#66bb6a' : '#ef5350';
+      ctx.fillRect(i * 60 + 20, hz - 10, 8, 5);
+    }
+    if (!lowPower) emoji('🔧', W * 0.3 + Math.sin(now * 0.5) * 40, hz * 0.2 + Math.sin(now * 0.9) * 8, 22);   // a floating wrench
+  }
   if (here.name === 'The Volcano') {
     const top = pocketTop(), now = performance.now() / 1000;
     const vx = W * 0.5, vw = Math.min(W * 0.7, 520), vh = hz * 0.75;
@@ -521,5 +543,6 @@ const BOSSES = {
   'The Castle':   ['🐲', 'Castle Dragon', '👑'],
   'The Stadium':  ['🐻', 'Mega Mascot', '🧢'],
   'The Volcano':  ['🦖', 'Lava Rex', '🔥'],
+  'The Space Station': ['🤖', 'Mega Robot', '📡'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
