@@ -71,6 +71,8 @@ const ANIMALS = [
     price: 500, shopText: 'Poop rolls along and splats everyone' },
   { name: 'Bee',      emoji: '🐝', food: '🌸', foodName: 'flowers', maxAmmo: 2, perFood: 1, splat: 26, speed: 1.2, swarm: 3,
     price: 550, shopText: 'A buzzing swarm chases 3 people nearby' },
+  { name: 'Owl',      emoji: '🦉', food: '🦗', foodName: 'crickets', maxAmmo: 3, perFood: 1, splat: 30, speed: 1.1, silent: true,
+    price: 600, shopText: 'Silent poop: no dodging, and umbrellas don\'t help' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -245,6 +247,7 @@ const REACTIONS = {
   Turtle:   ['curious', ['A turtle! 🐢', 'Slow and steady?']],
   Hedgehog: ['curious', ['A hedgehog! 🦔', 'So spiky!']],
   Bee:      ['scared', ['BEES! 🐝', 'Not the bees!']],
+  Owl:      ['curious', ['Hoo? 🦉', 'Who goes there?']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -338,13 +341,22 @@ const gapRight = () => bowlPos().x - 65 * ui();        // left edge of the bowl
 const baseBtn = () => Math.min(56 * Math.max(ui(), 0.8), W / 9);
 const gapBtn = count => (gapRight() - gapLeft() - 20) / count - BTN_GAP;   // button size if this many fit in the gap
 const fitsInGap = count => gapBtn(count) >= Math.min(28, baseBtn());     // buttons may shrink a little to fit
-const twoRows = () => upright() ? (W - 16) / ANIMALS.length - 8 < 40 : !fitsInGap(ANIMALS.length);
-const perRow = () => twoRows() ? Math.ceil(ANIMALS.length / 2) : ANIMALS.length;
-const inGapSize = () => Math.min(baseBtn(), gapBtn(perRow()));
-const buttonsFit = () => !upright() && fitsInGap(perRow()) && 12 + (twoRows() ? 2 : 1) * (inGapSize() + BTN_GAP) <= 200 * ui();
-const btnSize = () => buttonsFit() ? inGapSize() : Math.min(baseBtn(), twoRows() ? 52 : W / 9, (W - 16) / perRow() - 8);   // all buttons fit
+const inRows = r => Math.ceil(ANIMALS.length / r);     // buttons per row if we use r rows
+const gapSizeFor = r => Math.min(baseBtn(), gapBtn(inRows(r)), (200 * ui() - 12) / r - BTN_GAP);   // as wide AND as tall as fits
+const gapRows = () => {                                 // the number of rows (1-3) that gives the biggest buttons in the gap (0 = none fit)
+  let best = 0;
+  for (let r = 1; r <= 3; r++) if (gapSizeFor(r) >= Math.min(26, baseBtn()) && (!best || gapSizeFor(r) > gapSizeFor(best) + 2)) best = r;
+  return best;
+};
+const buttonsFit = () => !upright() && gapRows() > 0;
+const rowCount = () => buttonsFit() ? gapRows()
+  : !upright() ? 2
+  : (W - 16) / ANIMALS.length - 8 >= 40 ? 1 : (W - 16) / inRows(2) - 8 >= 30 ? 2 : 3;   // phones: more rows so buttons stay big enough to tap
+const perRow = () => inRows(rowCount());
+const inGapSize = () => gapSizeFor(rowCount());
+const btnSize = () => buttonsFit() ? inGapSize() : Math.min(baseBtn(), rowCount() > 1 ? 52 : W / 9, (W - 16) / perRow() - 8);   // all buttons fit
 // If the buttons don't fit between the animal and the bowl, the pocket gets taller and they go on top.
-const pocketTop = () => H - 200 * ui() - (buttonsFit() ? 0 : (btnSize() + 16) + (twoRows() ? btnSize() + BTN_GAP : 0));
+const pocketTop = () => H - 200 * ui() - (buttonsFit() ? 0 : rowCount() * (btnSize() + BTN_GAP) + 8);
 function buttonRects() {
   const s = btnSize(), n = perRow();
   const cx = buttonsFit() ? (gapLeft() + gapRight()) / 2 : W / 2;
@@ -480,7 +492,7 @@ function land(p) {
     const bodyY = person.y - size * 0.45;
     if (Math.abs(person.x - p.tx) < size * 0.4 + p.size * 0.4 &&
         Math.abs(bodyY - p.ty) < size * 0.55 + p.size * 0.3) {
-      if (strike(person, !hits, p.tx, p.ty)) hits++;   // a poop that bounces off an umbrella doesn't count
+      if (strike(person, !hits, p.tx, p.ty, ANIMALS[p.animal].silent)) hits++;   // (owl poop sneaks past umbrellas)
     }
   }
   if (hits) sfx('eww');
@@ -550,7 +562,7 @@ function freezeAround(x, y) {
 }
 
 // What happens when poop (or a stink cloud) gets someone.
-function strike(person, countsForStreak, x, y, fromCloud) {
+function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stink clouds and owl poop get past umbrellas
   const size = 70 * person.scale;
   if (person.umbrella && !fromCloud) {                 // the umbrella blocks one poop (but not a stink cloud)
     person.umbrella = false;
@@ -1289,6 +1301,7 @@ function checkDodges(dt) {
     const size = 70 * p.scale, bodyY = p.y - size * 0.45;
     for (const poop of poops) {
       if (poop.t / poop.dur < 0.35) continue;          // they don't notice it right away
+      if (ANIMALS[poop.animal].silent) continue;      // owl poop is silent: nobody sees it coming
       if (Math.abs(p.x - poop.tx) < size * 0.4 + poop.size * 0.4 + 20 &&
           Math.abs(bodyY - poop.ty) < size * 0.55 + poop.size * 0.3) {
         // Hop away from where it will land. The hop is just far enough to escape small poops
