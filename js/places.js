@@ -63,6 +63,9 @@ const PLACES = [
   { name: 'The Stadium', icon: '🏟️', sky: ['#1e88e5', '#90caf9'], ground: '#43a047', path: null,
     people: ['🚶', '🚶‍♀️', '🏃', '🏃‍♀️', '⛹️', '⛹️‍♀️', '🧍', '🕺'], props: ['⚽', '🏈', '🏀', '🧢', '🌭'],
     deco: [[0.08, 0.85, '🥅', 40], [0.92, 0.85, '🥅', 40], [0.5, 0.96, '⚽', 22]] },
+  { name: 'The Volcano', icon: '🌋', hot: true, sky: ['#4e342e', '#ff8a65'], ground: '#5d4037', path: '#3e2723',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🧯', '🔥', '🌶️', '🪨'],
+    deco: [[0.08, 0.85, '🪨', 34], [0.9, 0.88, '🪨', 30], [0.55, 0.96, '🔥', 22]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -110,6 +113,25 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Volcano') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    const vx = W * 0.5, vw = Math.min(W * 0.7, 520), vh = hz * 0.75;
+    ctx.fillStyle = '#3e2723'; ctx.beginPath();                                      // the big volcano
+    ctx.moveTo(vx - vw / 2, hz); ctx.lineTo(vx - vw * 0.09, hz - vh); ctx.lineTo(vx + vw * 0.09, hz - vh); ctx.lineTo(vx + vw / 2, hz); ctx.fill();
+    const glow = 0.75 + Math.sin(now * 3) * 0.2;
+    ctx.fillStyle = `rgba(255,112,67,${glow})`; ctx.fillRect(vx - vw * 0.09, hz - vh - 4, vw * 0.18, 8);   // glowing crater
+    ctx.strokeStyle = '#ff7043'; ctx.lineWidth = 5; ctx.beginPath();                // lava running down the side
+    ctx.moveTo(vx - vw * 0.03, hz - vh); ctx.quadraticCurveTo(vx - vw * 0.12, hz - vh * 0.5, vx - vw * 0.06, hz); ctx.stroke();
+    if (!lowPower) {
+      ctx.fillStyle = 'rgba(120,110,110,0.5)';                                       // smoke puffs
+      for (let i = 0; i < 5; i++) {
+        const k = (now * 0.25 + i / 5) % 1;
+        ctx.beginPath(); ctx.arc(vx + Math.sin(k * 6 + i) * 18, hz - vh - k * hz * 0.6, 10 + k * 22, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#ff5722'; ctx.fillRect(0, top - 14, W, 6);                      // a lava stream near the front
+    ctx.fillStyle = 'rgba(255,204,128,0.6)'; ctx.fillRect(0, top - 13, W, 2);
+  }
   if (here.name === 'The Stadium') {
     const top = pocketTop(), now = performance.now() / 1000;
     ctx.fillStyle = '#546e7a'; ctx.fillRect(0, hz * 0.45, W, hz * 0.55);             // the stands
@@ -498,5 +520,6 @@ const BOSSES = {
   'The Haunted House': ['👻', 'Big Boo', '🎩'],
   'The Castle':   ['🐲', 'Castle Dragon', '👑'],
   'The Stadium':  ['🐻', 'Mega Mascot', '🧢'],
+  'The Volcano':  ['🦖', 'Lava Rex', '🔥'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
