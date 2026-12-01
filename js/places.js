@@ -60,6 +60,9 @@ const PLACES = [
   { name: 'The Castle', icon: '🏰', sky: ['#81d4fa', '#e1f5fe'], ground: '#7cb342', path: '#9e9e9e',
     people: ['🚶', '🚶‍♀️', '🤴', '👸', '💂', '💂‍♀️', '🏃', '🧍'], props: ['🛡️', '⚔️', '👑', '🍗'],
     deco: [[0.08, 0.82, '🌳', 40], [0.9, 0.86, '🐴', 34], [0.6, 0.95, '🌼', 22]] },
+  { name: 'The Stadium', icon: '🏟️', sky: ['#1e88e5', '#90caf9'], ground: '#43a047', path: null,
+    people: ['🚶', '🚶‍♀️', '🏃', '🏃‍♀️', '⛹️', '⛹️‍♀️', '🧍', '🕺'], props: ['⚽', '🏈', '🏀', '🧢', '🌭'],
+    deco: [[0.08, 0.85, '🥅', 40], [0.92, 0.85, '🥅', 40], [0.5, 0.96, '⚽', 22]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -107,6 +110,31 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Stadium') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    ctx.fillStyle = '#546e7a'; ctx.fillRect(0, hz * 0.45, W, hz * 0.55);             // the stands
+    const cols = ['#ef5350', '#ffca28', '#42a5f5', '#fff', '#ab47bc', '#66bb6a'];
+    for (let r = 0; r < 4; r++) {                                                    // the crowd (they do the wave!)
+      const y0 = hz * (0.52 + r * 0.12);
+      for (let i = 0; i < Math.ceil(W / 14); i++) {
+        const x = i * 14 + (r % 2) * 7, wave = lowPower ? 0 : Math.max(0, Math.sin(now * 3 - i * 0.25)) * 6;
+        ctx.fillStyle = cols[(i * 7 + r * 3) % cols.length];
+        ctx.beginPath(); ctx.arc(x, y0 - wave, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.fillStyle = '#37474f';                                                       // floodlights
+    for (const fx of W >= 600 ? [0.18, 0.82] : []) {   // (no room on phones)
+      ctx.fillRect(W * fx - 3, hz * 0.05, 6, hz * 0.4);
+      ctx.fillStyle = '#fff59d'; ctx.fillRect(W * fx - 16, hz * 0.02, 32, 14); ctx.fillStyle = '#37474f';
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';                                        // stripes on the grass
+    for (let i = 0; i < 8; i += 2) ctx.fillRect(i * W / 8, hz, W / 8, top - hz);
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;                   // the field lines
+    ctx.beginPath(); ctx.moveTo(W / 2, hz); ctx.lineTo(W / 2, top);
+    ctx.moveTo(W / 2 + Math.min(70, (top - hz) * 0.35), (hz + top) / 2);
+    ctx.ellipse(W / 2, (hz + top) / 2, Math.min(70, (top - hz) * 0.35), Math.min(70, (top - hz) * 0.35) * 0.55, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   if (here.name === 'The Castle') {
     const now = performance.now() / 1000;
     const cx = W * 0.5, cw = Math.min(300, W * 0.5), ch = hz * 0.55, tw = Math.max(26, cw * 0.16);
@@ -468,5 +496,6 @@ const BOSSES = {
   'Candy Town':   ['🧁', 'Cupcake Giant', '🍒'],
   'The Haunted House': ['👻', 'Big Boo', '🎩'],
   'The Castle':   ['🐲', 'Castle Dragon', '👑'],
+  'The Stadium':  ['🐻', 'Mega Mascot', '🧢'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
