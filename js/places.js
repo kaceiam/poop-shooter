@@ -69,6 +69,9 @@ const PLACES = [
   { name: 'The Space Station', icon: '🛰️', indoor: true, lowGravity: true, sky: ['#263238', '#455a64'], ground: '#b0bec5', path: '#90a4ae',
     people: ['🧑‍🚀', '👩‍🚀', '👨‍🚀', '🧑‍🚀', '🤖'], props: ['🔧', '🧃', '📡', '🔋'],
     deco: [[0.08, 0.85, '🧯', 30], [0.92, 0.88, '📦', 30], [0.55, 0.96, '🔩', 20]] },
+  { name: 'The Ice Rink', icon: '⛸️', icy: true, sky: ['#0d47a1', '#64b5f6'], ground: '#e1f5fe', path: null,
+    people: ['🚶', '🚶‍♀️', '🧍', '🧍‍♀️', '🏃', '🏃‍♀️', '💃'], props: ['☕', '🧣', '🧤', '🏒'],
+    deco: [[0.06, 0.85, '🌲', 40], [0.94, 0.85, '🌲', 40], [0.5, 0.97, '🧤', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -116,6 +119,26 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Ice Rink') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    for (let i = 0; i < 9; i++) emoji('🌲', (i + 0.5) * W / 9, hz - 18, Math.min(44, hz * 0.35));   // snowy pine trees behind
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, hz - 4, W, 12);                           // the rink wall
+    ctx.fillStyle = '#e53935'; ctx.fillRect(0, hz + 3, W, 3);
+    ctx.strokeStyle = 'rgba(144,202,249,0.7)'; ctx.lineWidth = 1.5;                   // skate scratches on the ice
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const y = hz + 20 + ((i * 37) % Math.max(1, top - hz - 30)), x = (i * 131) % W;
+      ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 60, y - 12, x + 130, y + 4);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(229,57,53,0.5)'; ctx.lineWidth = 3;                       // red centre line
+    ctx.beginPath(); ctx.moveTo(W / 2, hz + 8); ctx.lineTo(W / 2, top); ctx.stroke();
+    const bulbs = ['#ff5252', '#ffeb3b', '#69f0ae', '#40c4ff'];                       // twinkly lights along the top
+    for (let i = 0; i < Math.ceil(W / 40); i++) {
+      ctx.fillStyle = bulbs[(i + Math.floor(lowPower ? 0 : now * 2)) % bulbs.length];
+      ctx.beginPath(); ctx.arc(i * 40 + 20, 14 + Math.sin(i) * 4, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   if (here.name === 'The Space Station') {
     const now = performance.now() / 1000;
     ctx.strokeStyle = '#37474f'; ctx.lineWidth = 2;                                  // metal wall panels
@@ -544,5 +567,6 @@ const BOSSES = {
   'The Stadium':  ['🐻', 'Mega Mascot', '🧢'],
   'The Volcano':  ['🦖', 'Lava Rex', '🔥'],
   'The Space Station': ['🤖', 'Mega Robot', '📡'],
+  'The Ice Rink': ['🐧', 'Emperor Penguin', '👑'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
