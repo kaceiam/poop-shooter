@@ -1152,9 +1152,9 @@ function startFree(i) {
 }
 function drawPicker() {
   ctx.fillStyle = '#16301a'; ctx.fillRect(0, 0, W, H);
-  label('🗺️ Free play: pick a place', W / 2, 40, Math.min(28, W / 14), '#a5d6a7', true, 'center', W - 24);
+  label('🗺️ Free play: pick a place', W / 2, 40, Math.min(28, W / 14), '#a5d6a7', true, 'center', W - 110);   // leave room for the speaker
   label('60 seconds, no level goal · coins at half rate', W / 2, 72, Math.min(15, W / 26), '#fff', true, 'center', W - 24);
-  const cols = Math.max(3, Math.min(7, Math.floor((W - 24) / 110))), rows = Math.ceil(PLACES.length / cols);
+  const cols = Math.max(3, Math.min(9, Math.floor((W - 24) / (H < 450 ? 72 : 110)))), rows = Math.ceil(PLACES.length / cols);   // more per row on short screens
   const cw = Math.min(120, (W - 24) / cols), ch = Math.min(96, (H - 150) / rows), x0 = W / 2 - (cols * cw) / 2;
   pickerCells = [];
   PLACES.forEach((pl, i) => {
