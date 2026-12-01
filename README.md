@@ -8,7 +8,7 @@ A silly browser game by Kace. You've got an animal in your pocket. Squeeze it to
 2. **Click the park** to squeeze your animal and shoot poop where you clicked. The poop takes a moment to fly, so aim ahead of people who are walking.
 3. **Out of poop?** Your animal gets hungry. Drag its food from the red bowl to its mouth to feed it and reload.
 4. **Switch animals** with keys 1-9, 0, - and = or the buttons in your pocket.
-   Your points turn into coins 🪙 after each game. Save them for the 🛒 shop (bottom of the start screen, or press S): the duck 🦆, bat 🦇, penguin 🐧, octopus 🐙, kangaroo 🦘, dragon 🐉, whale 🐳, frog 🐸, turtle 🐢 and hedgehog 🦔 are waiting!
+   Your points turn into coins 🪙 after each game. Save them for the 🛒 shop (bottom of the start screen, or press S): the duck 🦆, bat 🦇, penguin 🐧, octopus 🐙, kangaroo 🦘, dragon 🐉, whale 🐳, frog 🐸, turtle 🐢, hedgehog 🦔 and bee 🐝 are waiting!
    The shop also has 🎩 hats for your pocket animal (just for looks).
 5. Each level gives you 40 seconds to reach a goal score. Make it and you go to the next level, where people walk faster and there are more of them. Runners 🏃 are worth 3, and hitting two people with one poop gives a bonus. Hit someone again within 2 seconds for a 🔥 combo: x2, then x3!
 6. Watch out for sneaky people! They hop out of the way of small poops (bird, dog), but they can't escape the big splats (cow, elephant). They're worth 2, and there are more of them every level.
@@ -50,6 +50,7 @@ Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press
 | 🐸 Frog (shop, 400 🪙) | flies 🪰 | 2 | gather and splat: pulls everyone nearby to the splat, then drops a second poop on them |
 | 🐢 Turtle (shop, 450 🪙) | lettuce 🥬 | 2 | slow-mo: everyone moves in slow motion for 4 seconds |
 | 🦔 Hedgehog (shop, 500 🪙) | apples 🍎 | 2 | rolling poop: rolls across the ground like a bowling ball and splats everyone in its way |
+| 🐝 Bee (shop, 550 🪙) | flowers 🌸 | 2 | buzzing swarm: 3 little bees each carry a poop to a different person nearby |
 
 Each animal levels up as you splat people with it (Lv 1 to Lv 5 at 15, 40, 80 and 150 splats). Every level makes its splats 5% bigger.
 

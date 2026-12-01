@@ -69,6 +69,8 @@ const ANIMALS = [
     price: 450, shopText: 'Slows everyone down for 4 seconds' },
   { name: 'Hedgehog', emoji: '🦔', food: '🍎', foodName: 'apples', maxAmmo: 2, perFood: 1, splat: 32, speed: 1.0, roll: true,
     price: 500, shopText: 'Poop rolls along and splats everyone' },
+  { name: 'Bee',      emoji: '🐝', food: '🌸', foodName: 'flowers', maxAmmo: 2, perFood: 1, splat: 26, speed: 1.2, swarm: 3,
+    price: 550, shopText: 'A buzzing swarm chases 3 people nearby' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -242,6 +244,7 @@ const REACTIONS = {
   Frog:     ['curious', ['Ribbit? 🐸', 'A frog!']],
   Turtle:   ['curious', ['A turtle! 🐢', 'Slow and steady?']],
   Hedgehog: ['curious', ['A hedgehog! 🦔', 'So spiky!']],
+  Bee:      ['scared', ['BEES! 🐝', 'Not the bees!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -483,6 +486,13 @@ function land(p) {
   if (hits) sfx('eww');
   if (hits >= 2) { addPoints(hits); addText(p.tx, p.ty - 110, `${hits} AT ONCE!`, '#9ff'); }
   if (ANIMALS[p.animal].chain && hits && !p.chained) chainPoop(p);   // dragon: fiery poop jumps to people nearby
+  if (ANIMALS[p.animal].swarm && !p.buzz) {            // bee: little buzzing poops chase the nearest people
+    const near = people.filter(q => !q.hit && Math.hypot(q.x - p.tx, q.y - 35 * q.scale - p.ty) < 350)
+      .sort((a, b) => Math.hypot(a.x - p.tx, a.y - p.ty) - Math.hypot(b.x - p.tx, b.y - p.ty))
+      .slice(0, ANIMALS[p.animal].swarm);
+    for (const t of near) poops.push({ sx: p.tx, sy: p.ty, tx: t.x, ty: t.y - 35 * t.scale, t: 0, dur: 0.6, size: Math.max(20, p.size * 0.75), animal: p.animal, buzz: true, mini: true, follow: t });
+    if (near.length) addText(p.tx, p.ty - 70, 'Bzzzz! 🐝', '#ffeb3b');
+  }
 }
 
 // Dragon: after a hit, fiery poops jump to the nearest people (they can't jump again).
@@ -1701,6 +1711,7 @@ function drawPoopFlying(p) {
   const size = (p.size * 0.9) * (1 - k * 0.45);
   if (ANIMALS[p.animal].homing) emoji('✨', x - (p.tx - p.sx) * 0.06, y + 14, size * 0.8);   // magic sparkles
   if (p.chained) emoji('🔥', x - 8, y + 10, size * 0.8);                       // dragon fire trail
+  if (p.buzz) emoji('🐝', x + Math.sin(p.t * 40) * 6, y - size * 0.7, size * 0.9);   // a bee carries each swarm poop
   emoji('💩', x, y, size);
 }
 
