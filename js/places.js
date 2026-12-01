@@ -54,6 +54,9 @@ const PLACES = [
   { name: 'Candy Town', icon: '🍭', sky: ['#f48fb1', '#fce4ec'], ground: '#f8bbd0', path: '#6d4c41',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️', '🕺', '💃'], props: ['🍬', '🍫', '🧁', '🍩'],
     deco: [[0.08, 0.82, '🍭', 44], [0.9, 0.85, '🍩', 34], [0.6, 0.95, '🧁', 30]] },
+  { name: 'The Haunted House', icon: '👻', indoor: true, sky: ['#1a0f33', '#4a2a6b'], ground: '#3e3a4f', path: '#5d5470',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🔦', '🔦', '🍬', '🎃'],
+    deco: [[0.08, 0.85, '🪦', 34], [0.3, 0.95, '🎃', 30], [0.72, 0.88, '🪦', 30], [0.92, 0.95, '🎃', 28]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -101,6 +104,30 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Haunted House') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    ctx.fillStyle = '#fff9c4'; ctx.beginPath(); ctx.arc(W * 0.82, hz * 0.32, Math.min(34, hz * 0.22), 0, Math.PI * 2); ctx.fill();   // full moon
+    const hx = W * 0.5, hw = Math.min(220, W * 0.32), hh = hz * 0.78;               // the creaky old house
+    ctx.fillStyle = '#2a1f3d'; ctx.fillRect(hx - hw / 2, hz - hh * 0.65, hw, hh * 0.65);
+    ctx.beginPath(); ctx.moveTo(hx - hw / 2 - 12, hz - hh * 0.65); ctx.lineTo(hx, hz - hh); ctx.lineTo(hx + hw / 2 + 12, hz - hh * 0.65); ctx.fill();
+    const glow = 0.6 + Math.sin(now * 2) * 0.25;                                     // flickering windows
+    ctx.fillStyle = `rgba(255,213,79,${glow})`;
+    for (const [fx, fy] of [[-0.3, 0.5], [0.3, 0.5], [-0.3, 0.25], [0.3, 0.25]]) ctx.fillRect(hx + fx * hw - 9, hz - hh * fy - 9, 18, 16);
+    ctx.fillStyle = '#120b1f'; ctx.fillRect(hx - 12, hz - hh * 0.2, 24, hh * 0.2);    // door
+    ctx.strokeStyle = '#1b1426'; ctx.lineWidth = 4;                                  // bare spooky trees
+    for (const tx of [W * 0.12, W * 0.9]) {
+      ctx.beginPath(); ctx.moveTo(tx, hz); ctx.lineTo(tx, hz - hh * 0.6);
+      ctx.moveTo(tx, hz - hh * 0.4); ctx.lineTo(tx - 22, hz - hh * 0.62); ctx.moveTo(tx, hz - hh * 0.5); ctx.lineTo(tx + 20, hz - hh * 0.7);
+      ctx.stroke();
+    }
+    if (!lowPower) {                                                                  // friendly ghosts and bats floating around
+      emoji('👻', W * 0.25 + Math.sin(now * 0.8) * 60, hz * 0.45 + Math.sin(now * 1.7) * 12, 30);
+      emoji('👻', W * 0.68 + Math.sin(now * 0.6 + 2) * 50, hz * 0.6 + Math.sin(now * 1.3) * 10, 24);
+      emoji('🦇', ((now * 60) % (W + 100)) - 50, hz * 0.25 + Math.sin(now * 5) * 8, 22);
+    }
+    ctx.fillStyle = 'rgba(200,190,230,0.12)';                                         // low fog over the ground
+    ctx.fillRect(0, top - 40, W, 40);
+  }
   if (here.name === 'Candy Town') {
     const top = pocketTop(), now = performance.now() / 1000;
     const gum = ['#ef5350', '#ab47bc', '#42a5f5', '#66bb6a', '#ffca28'];             // gumdrop hills
@@ -414,5 +441,6 @@ const BOSSES = {
   'The Desert':   ['🦂', 'Giant Scorpion', '👑'],
   'The Harbor':   ['🦑', 'The Kraken', '🏴‍☠️'],
   'Candy Town':   ['🧁', 'Cupcake Giant', '🍒'],
+  'The Haunted House': ['👻', 'Big Boo', '🎩'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
