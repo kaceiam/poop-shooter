@@ -67,6 +67,8 @@ const ANIMALS = [
     price: 400, shopText: 'Pulls people together, then splats them' },
   { name: 'Turtle',   emoji: '🐢', food: '🥬', foodName: 'lettuce', maxAmmo: 2, perFood: 1, splat: 34, speed: 0.9, slowmo: true,
     price: 450, shopText: 'Slows everyone down for 4 seconds' },
+  { name: 'Hedgehog', emoji: '🦔', food: '🍎', foodName: 'apples', maxAmmo: 2, perFood: 1, splat: 32, speed: 1.0, roll: true,
+    price: 500, shopText: 'Poop rolls along and splats everyone' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -239,6 +241,7 @@ const REACTIONS = {
   Whale:    ['curious', ['A WHALE?! 🐳', 'Is it going to rain?']],
   Frog:     ['curious', ['Ribbit? 🐸', 'A frog!']],
   Turtle:   ['curious', ['A turtle! 🐢', 'Slow and steady?']],
+  Hedgehog: ['curious', ['A hedgehog! 🦔', 'So spiky!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -438,6 +441,10 @@ function shoot(tx, ty) {
 function land(p) {
   splats.push({ x: p.tx, y: p.ty, size: p.size, life: 4, magic: !!ANIMALS[p.animal].homing, ice: !!ANIMALS[p.animal].freeze });
   if (place().snowy) Object.assign(splats[splats.length - 1], { vx: 140, got: new Set() });   // on the mountain, poop rolls downhill
+  if (ANIMALS[p.animal].roll && !p.mini) {           // hedgehog: the poop rolls across the ground like a bowling ball
+    Object.assign(splats[splats.length - 1], { vx: p.tx < W / 2 ? 380 : -380, got: new Set(), roll: true });
+    addText(p.tx, p.ty - 60, 'Rolling! 🦔', '#ffcc80');
+  }
   if (ANIMALS[p.animal].freeze) freezeAround(p.tx, p.ty);   // penguin!
   if (ANIMALS[p.animal].stink) clouds.push({ x: p.tx, y: p.ty, r: 60, life: 3, got: new Set() });   // skunk!
   if (ANIMALS[p.animal].storm && !p.stormDrop) storms.push({ x: p.tx, y: p.ty, life: 3, next: 0, animal: p.animal });   // whale: a poop storm!
@@ -491,8 +498,8 @@ function chainPoop(p) {
 // On the mountain a splat rolls downhill for a moment and splats anyone it bumps into.
 function rollSplat(s, dt) {
   s.x += s.vx * dt;
-  s.vx *= Math.pow(0.25, dt);                          // slows down quickly
-  if (s.x > W - 10) s.vx = 0;
+  s.vx *= Math.pow(s.roll ? 0.5 : 0.25, dt);           // slows down quickly (hedgehog poop rolls further)
+  if (s.x > W - 10 || s.x < 10) s.vx = 0;
   for (const person of people) {
     if (person.hit || s.got.has(person)) continue;
     const size = 70 * person.scale;
@@ -1333,7 +1340,7 @@ function update(dt) {
   if (state === 'play' && !tut && mode !== 'rush' && mode !== 'duo' && mode !== 'free' && levelScore >= goal()) levelUp();
   for (const s of splats) {
     s.life -= dt;
-    if (s.vx > 5) rollSplat(s, dt);                  // rolling down the mountain
+    if (Math.abs(s.vx) > 5) rollSplat(s, dt);        // rolling down the mountain, or a hedgehog poop
   }
   splats = splats.filter(s => s.life > 0);
 }
