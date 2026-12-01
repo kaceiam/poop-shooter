@@ -75,6 +75,9 @@ const PLACES = [
   { name: 'Blossom Garden', icon: '🌸', windy: true, sky: ['#f8bbd0', '#fff3e0'], ground: '#9ccc65', path: '#d7ccc8',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🍡', '🍵', '🎐', '🌸'],
     deco: [[0.08, 0.85, '🪨', 30], [0.92, 0.86, '🎋', 40], [0.6, 0.96, '🌷', 22]] },
+  { name: 'The Museum', icon: '🏛️', indoor: true, sky: ['#5d4037', '#8d6e63'], ground: '#eceff1', path: '#b0bec5',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🧍', '🧍‍♀️', '🧑‍🎨', '👮'], props: ['📷', '🗺️', '🎨', '🖼️'],
+    deco: [[0.06, 0.85, '🏺', 34], [0.94, 0.85, '🏺', 34], [0.5, 0.97, '🪙', 16]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -88,14 +91,14 @@ function drawSeason(here, hz, top) {
   const now = performance.now() / 1000;
   if (season === 'fall') {
     emoji('🎃', 0.36 * W, hz + 0.93 * (top - hz), 34); emoji('🎃', 0.8 * W, hz + 0.97 * (top - hz), 28);
-    if (here.underwater || here.name === 'The Moon' || here.name === 'The Space Station') return;
+    if (here.underwater || here.name === 'The Moon' || here.name === 'The Space Station' || here.name === 'The Museum') return;
     for (let i = 0; i < 6; i++) {                                                   // falling leaves
       const x = ((i * 173) % W) + Math.sin(now + i) * 30, y = (now * (30 + i * 6) + i * 90) % top;
       emoji('🍂', x, y, 18);
     }
   } else if (season === 'winter') {
     emoji('🎄', 0.44 * W, hz + 0.95 * (top - hz), 44);
-    if (here.underwater || here.name === 'The Moon' || here.name === 'The Mall' || here.name === 'The Space Station') return;
+    if (here.underwater || here.name === 'The Moon' || here.name === 'The Mall' || here.name === 'The Space Station' || here.name === 'The Museum') return;
     ctx.fillStyle = '#fff';                                                          // snow everywhere
     ctx.beginPath();                                                                 // all drawn in one go (faster)
     for (let i = 0; i < 35; i++) {
@@ -122,6 +125,29 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Museum') {
+    const top = pocketTop();
+    ctx.fillStyle = '#bcaaa4'; ctx.fillRect(0, hz * 0.12, W, hz * 0.88);              // the gallery wall
+    const n = W < 600 ? 2 : Math.max(3, Math.floor(W / 220)), art = ['🌻', '🌊', '🌙', '🍎', '🐈', '⛵'];
+    for (let i = 0; i < n; i++) {                                                     // paintings in gold frames
+      const fx = (i + 0.5) * W / n, fw = Math.min(90, W / n * 0.5), fh = Math.min(hz * 0.36, fw * 0.8), fy = hz * (W < 600 ? 0.55 : 0.42);
+      ctx.fillStyle = '#ffca28'; ctx.fillRect(fx - fw / 2 - 5, fy - fh / 2 - 5, fw + 10, fh + 10);
+      ctx.fillStyle = ['#bbdefb', '#c8e6c9', '#ffe0b2', '#e1bee7'][i % 4]; ctx.fillRect(fx - fw / 2, fy - fh / 2, fw, fh);
+      emoji(art[i % art.length], fx, fy, fh * 0.6);
+    }
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(0, hz - 8, W, 8);                          // skirting board
+    ctx.strokeStyle = 'rgba(144,164,174,0.35)'; ctx.lineWidth = 1;                    // marble floor tiles
+    ctx.beginPath();
+    for (let x = 0; x < W; x += 60) { ctx.moveTo(x, hz); ctx.lineTo(x - 30, top); }
+    for (let y = hz + 30; y < top; y += 30) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    for (const sx of W < 600 ? [0.5] : [0.2, 0.8]) {                                  // statues on pedestals
+      ctx.fillStyle = '#f5f5f5'; ctx.fillRect(W * sx - 18, hz - 8 - 34, 36, 34);
+      emoji('🗿', W * sx, hz - 42 - 18, 36);
+    }
+    ctx.strokeStyle = '#c62828'; ctx.lineWidth = 3; ctx.beginPath();                  // velvet rope
+    ctx.moveTo(W * 0.32, hz + 10); ctx.quadraticCurveTo(W * 0.5, hz + 24, W * 0.68, hz + 10); ctx.stroke();
+  }
   if (here.name === 'Blossom Garden') {
     const top = pocketTop(), now = performance.now() / 1000;
     for (let i = 0; i < 6; i++) {                                                    // blossom trees
@@ -597,5 +623,6 @@ const BOSSES = {
   'The Space Station': ['🤖', 'Mega Robot', '📡'],
   'The Ice Rink': ['🐧', 'Emperor Penguin', '👑'],
   'Blossom Garden': ['🐼', 'Giant Panda', '🎋'],
+  'The Museum':   ['🗿', 'Living Statue', '🎩'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
