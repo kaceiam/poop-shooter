@@ -269,7 +269,7 @@ const muteBtn = () => ({ x: W - 44, y: 30 });
 
 // ---- Party mode (looks only): silly hats on people and confetti on big moments ----
 // A menu (shop, help, achievements, what's new) covers the screen: hide the party button so it can't get in the way.
-const menuOpen = () => (state === 'title' || state === 'over') && (showShop || showTrophies || helpPage || showNews || showStats || showPicker);
+const menuOpen = () => (state === 'title' || state === 'over') && (showShop || showTrophies || helpPage || showNews || showStats || showPicker || (showSpin && state === 'title'));
 const partyBtn = () => W < 600 ? { x: W - 44, y: 118 } : { x: W - 90, y: 30 };   // under the pause button on phones
 const HATS = ['🎩', '👒', '🧢', '🎓'];
 const CONFETTI_COLORS = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb', '#ff9100'];
@@ -990,6 +990,7 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
     if (showNews) { closeNews(); return; }
+    if (showSpin && state === 'title') { tapSpin(); return; }   // the daily spin
     if (showTrophies) { showTrophies = showTrophies < trophyPages() ? showTrophies + 1 : 0; return; }   // tap for the next page
     if (showPicker) {                                  // free play: tap a place you've reached, anywhere else goes back
       const cell = pickerCells.find(c => c.open && p.x > c.x && p.x < c.x + c.w && p.y > c.y && p.y < c.y + c.h);
@@ -1049,6 +1050,7 @@ addEventListener('keydown', e => {
   if (e.key === 'l' || e.key === 'L') setLowPower(!lowPower);
   const onMenu = state === 'title' || state === 'over';
   if (showNews && onMenu) { closeNews(); return; }      // any key closes the What's new note
+  if (showSpin && state === 'title') { if (e.key === ' ' || e.key === 'Enter') tapSpin(); return; }
   if ((e.key === 'a' || e.key === 'A') && onMenu && !showShop && !helpPage) showTrophies = showTrophies ? 0 : 1;
   if ((e.key === 's' || e.key === 'S') && onMenu && !showTrophies && !helpPage) { showShop = !showShop; shopMsg = ''; }
   if (e.key === '?' && onMenu && !showShop && !showTrophies) helpPage = helpPage ? 0 : 1;
@@ -1307,6 +1309,7 @@ function update(dt) {
   hungryShake = Math.max(0, hungryShake - dt);
   if (toast && (toast.time -= dt) <= 0) toast = null;
   updateConfetti(dt);
+  if (spin && !spin.done && (spin.t += dt) >= SPIN_TIME) finishSpin();   // the daily spin wheel
   for (const t of texts) { t.life -= dt; t.y -= 40 * dt; }
   texts = texts.filter(t => t.life > 0);
   if (state === 'banner') {
@@ -1548,20 +1551,69 @@ function drawShop() {
 }
 // ---- How to play: 4 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01d';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01e';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🎡', 'Daily spin', 'A free spin every day for coins or a hat'],
+  ['🌋', 'The Volcano', 'Lava, smoke and sizzling poops. Boss: Lava Rex'],
   ['🐝', 'Bee', 'New in the shop: a swarm chases 3 people'],
   ['🏟️', 'The Stadium', 'The crowd does the wave! Boss: Mega Mascot'],
   ['🏆', '6 new achievements', 'Bowling strike, Buzz off, Perfect aim and more'],
   ['🎯', 'Target practice', 'Only splat people with a target! (G)'],
   ['🦔', 'Hedgehog', 'New in the shop: poop rolls like a bowling ball'],
   ['🏰', 'The Castle', 'Towers, flags, a moat and the Castle Dragon'],
-  ['🎁', 'Daily surprise', 'A new silly twist every day, like giant poops'],
-  ['🐢', 'Turtle', 'New in the shop: everyone moves in slow motion'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}
 function closeNews() { showNews = false; try { localStorage.setItem('poopSeenVersion', VERSION); } catch (e) {} }
+// ---- Daily spin: once a day the start screen offers a free spin for coins or a hat ----
+const SPIN_PRIZES = [['🪙', 10], ['🪙', 20], ['🪙', 10], ['🪙', 30], ['🪙', 15], ['🎩', 0], ['🪙', 50], ['🪙', 20]];   // 🎩 = a hat you don't have yet
+const SPIN_TIME = 2.5;
+let spinDay = '', spin = null;                          // spin = { t, pick, done, msg }
+try { spinDay = localStorage.getItem('poopSpinDay') || ''; } catch (e) {}
+let showSpin = spinDay !== todayKey && life.games > 0;  // only after your first game
+function tapSpin() {
+  if (!spin) {                                         // start spinning (the prize is picked now)
+    let pick = Math.floor(Math.random() * SPIN_PRIZES.length);
+    if (SPIN_PRIZES[pick][0] === '🎩' && ANIMAL_HATS.every(h => hatsOwned.has(h.id))) pick = 6;   // got every hat? 50 coins instead
+    spin = { t: 0, pick, done: false, msg: '' }; sfx('magic');
+    spinDay = todayKey; try { localStorage.setItem('poopSpinDay', todayKey); } catch (e) {}
+  } else if (spin.done) { showSpin = false; spin = null; }
+}
+function finishSpin() {
+  const [kind, n] = SPIN_PRIZES[spin.pick];
+  spin.done = true;
+  if (kind === '🎩') {
+    const left = ANIMAL_HATS.filter(h => !hatsOwned.has(h.id)), h = left[Math.floor(Math.random() * left.length)];
+    hatsOwned.add(h.id); hatOn = h.id; saveHats();
+    spin.msg = `You won a ${h.name} ${h.emoji} for your animal!`;
+  } else {
+    coins += n; saveShop();
+    spin.msg = `You won ${n} coins! 🪙`;
+  }
+  sfx('level'); burst(W / 2, H / 2, 40);
+}
+function drawSpin() {
+  ctx.fillStyle = 'rgba(16,8,40,0.97)'; ctx.fillRect(0, 0, W, H);
+  label('🎡 Daily spin!', W / 2, 40, Math.min(32, W / 12), '#ffe14d');
+  const r = Math.max(40, Math.min(W * 0.36, (H - 170) / 2, 160)), cx = W / 2, cy = 76 + r;
+  const n = SPIN_PRIZES.length, seg = Math.PI * 2 / n;
+  const k = spin ? Math.min(1, spin.t / SPIN_TIME) : 0, ease = 1 - Math.pow(1 - k, 3);   // fast, then slows down
+  const ang = -Math.PI / 2 + (spin ? Math.PI * 10 - spin.pick * seg - seg / 2 : 0) * ease;   // ends with the prize under the arrow
+  const colors = ['#ef5350', '#ffca28', '#42a5f5', '#66bb6a', '#ab47bc', '#ff7043', '#26c6da', '#ec407a'];
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, ang + i * seg, ang + (i + 1) * seg); ctx.closePath(); ctx.fill();
+    const a = ang + (i + 0.5) * seg, [kind, val] = SPIN_PRIZES[i];
+    label(kind === '🎩' ? '🎩' : `${val}`, cx + Math.cos(a) * r * 0.66, cy + Math.sin(a) * r * 0.66, Math.max(12, r * 0.17), '#fff');
+  }
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.16, 0, Math.PI * 2); ctx.fill();
+  emoji('💩', cx, cy, r * 0.22);
+  ctx.fillStyle = '#ffe14d'; ctx.beginPath();          // the arrow at the top
+  ctx.moveTo(cx - 14, cy - r - 12); ctx.lineTo(cx + 14, cy - r - 12); ctx.lineTo(cx, cy - r + 12); ctx.fill();
+  const msg = !spin ? 'Tap to spin! Win coins 🪙 or a hat 🎩' : spin.done ? spin.msg : 'Spinning...';
+  label(msg, W / 2, cy + r + 30, Math.min(22, W / 18), '#fff', true, 'center', W - 24);
+  label(spin && spin.done ? 'Tap to close' : 'One free spin every day', W / 2, cy + r + 60, Math.min(16, W / 24), '#ff7ad9');
+}
 
 let helpPage = 0;                                      // 0 = closed, 1-4 = which page
 const HELP_PAGES = [
@@ -1873,6 +1925,7 @@ function draw() {
     if (showStats === 1) drawStats(); else if (showStats === 2) drawCalendar();
     if (showPicker) drawPicker();
     if (showNews && state === 'title') drawList("✨ What's new!", NEWS, 'Tap anywhere to close', '#1a1030');
+    else if (showSpin && state === 'title') drawSpin();
     if (showTrophies) drawTrophies();
     if (showShop) drawShop();
   }
