@@ -201,6 +201,7 @@ function tapHat(h) {
     shopMsg = `You need ${h.price - coins} more coins for the ${h.name}!`; sfx('empty'); return;
   } else {
     coins -= h.price; saveShop(); hatsOwned.add(h.id); hatOn = h.id;
+    unlock('hat');
     shopMsg = `You got the ${h.name}! ${h.emoji}`; sfx('power');
   }
   saveHats();
@@ -212,6 +213,7 @@ function buy(a) {
   if (isOwned(a)) return;
   if (coins < a.price) { shopMsg = `You need ${a.price - coins} more coins for the ${a.name}!`; sfx('empty'); return; }
   coins -= a.price; owned.add(a.name); saveShop();
+  unlock('buy'); if (ANIMALS.every(isOwned)) unlock('allshop');
   shopMsg = `You got the ${a.name}! ${a.emoji}`;
   sfx('power');
 }
@@ -550,6 +552,7 @@ function strike(person, countsForStreak, x, y, fromCloud) {
   life.splats++;
   gainXP(ANIMALS[current]);                            // the animal you're using gets closer to its next level
   if (mode === 'zen') { zenSplats++; if (zenSplats % 20 === 0) zenNextPlace(); }   // zen: somewhere new every 20 splats
+  if (mode === 'zen' && zenSplats >= 50) unlock('zen50');
   const type = personType(person); round.types[type] = (round.types[type] || 0) + 1;
   unlock('first');
   person.hit = true;
@@ -615,6 +618,16 @@ const ACHIEVEMENTS = [
   { id: 'golden',  icon: '🌟', name: 'Golden splat', how: 'Splat a rare golden person' },
   { id: 'harbor',  icon: '🏴‍☠️', name: 'Ahoy!', how: 'Reach the pirate harbor' },
   { id: 'candy',   icon: '🍭', name: 'Sweet tooth', how: 'Reach Candy Town' },
+  { id: 'rush5',   icon: '👑', name: 'Boss buster', how: 'Beat 5 bosses in one Boss Rush' },
+  { id: 'duo',     icon: '👥', name: 'Best friends', how: 'Finish a 2 Players game' },
+  { id: 'zen50',   icon: '🧘', name: 'So relaxed', how: 'Splat 50 people in one Zen session' },
+  { id: 'free',    icon: '🗺️', name: 'World traveller', how: 'Finish a Free play round' },
+  { id: 'photo',   icon: '📸', name: 'Say cheese', how: 'Save a photo' },
+  { id: 'lv5',     icon: '⭐', name: 'Max level', how: 'Get an animal to Lv 5' },
+  { id: 'buy',     icon: '🛒', name: 'New friend', how: 'Buy an animal in the shop' },
+  { id: 'hat',     icon: '🎩', name: 'Looking sharp', how: 'Buy a hat' },
+  { id: 'streak3', icon: '📅', name: 'Regular', how: 'Play 3 days in a row' },
+  { id: 'allshop', icon: '🐸', name: 'Collector', how: 'Own every shop animal' },
 ];
 let unlocked = new Set(), stats = { dodgers: 0, powers: 0 }, showTrophies = false, toast = null;
 try {
@@ -647,6 +660,7 @@ function gainXP(a) {
   try { localStorage.setItem('poopAnimalXP', JSON.stringify(animalXP)); } catch (e) {}
   if (animalLevel(a) > before) {
     toast = { msg: `${a.emoji} ${a.name} reached Lv ${animalLevel(a)}! Bigger splats!`, time: 3 };
+    if (animalLevel(a) >= 5) unlock('lv5');
     sfx('level');
   }
 }
@@ -921,7 +935,7 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
     if (showNews) { closeNews(); return; }
-    if (showTrophies) { showTrophies = false; return; }
+    if (showTrophies) { showTrophies = showTrophies < trophyPages() ? showTrophies + 1 : 0; return; }   // tap for the next page
     if (showPicker) {                                  // free play: tap a place you've reached, anywhere else goes back
       const cell = pickerCells.find(c => c.open && p.x > c.x && p.x < c.x + c.w && p.y > c.y && p.y < c.y + c.h);
       showPicker = false;
@@ -932,7 +946,7 @@ canvas.addEventListener('pointerdown', e => {
     if (helpPage) { helpPage = helpPage < HELP_PAGES.length ? helpPage + 1 : 0; return; }   // tap for the next page
     if (Math.abs(p.y - trophyLineY()) < 22) {          // bottom row: shop | help | achievements
       const q = Math.floor(p.x / (W / 4));            // shop | help | stats | achievements
-      if (q === 0) showShop = true; else if (q === 1) helpPage = 1; else if (q === 2) showStats = 1; else showTrophies = true;
+      if (q === 0) showShop = true; else if (q === 1) helpPage = 1; else if (q === 2) showStats = 1; else showTrophies = 1;
       return;
     }
     const mb = modeButtons().find(b => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
@@ -980,7 +994,7 @@ addEventListener('keydown', e => {
   if (e.key === 'l' || e.key === 'L') setLowPower(!lowPower);
   const onMenu = state === 'title' || state === 'over';
   if (showNews && onMenu) { closeNews(); return; }      // any key closes the What's new note
-  if ((e.key === 'a' || e.key === 'A') && onMenu && !showShop && !helpPage) showTrophies = !showTrophies;
+  if ((e.key === 'a' || e.key === 'A') && onMenu && !showShop && !helpPage) showTrophies = showTrophies ? 0 : 1;
   if ((e.key === 's' || e.key === 'S') && onMenu && !showTrophies && !helpPage) { showShop = !showShop; shopMsg = ''; }
   if (e.key === '?' && onMenu && !showShop && !showTrophies) helpPage = helpPage ? 0 : 1;
   if ((e.key === 'i' || e.key === 'I') && onMenu && !menuOpen()) showStats = 1;
@@ -999,6 +1013,7 @@ function startGame() {
   life.games++;
   if (!Array.isArray(life.days)) life.days = [];
   if (!life.days.includes(todayKey)) { life.days.push(todayKey); if (life.days.length > 400) life.days.shift(); }   // played today!
+  if (streaks().current >= 3) unlock('streak3');
   saveLife();
   mode = 'normal';
   score = 0; level = 1;
@@ -1238,16 +1253,17 @@ function update(dt) {
     timeLeft = 0; state = 'over'; drag = null; texts = []; toast = null;
     if (mode === 'duo') {                              // two players: end of a turn
       duo.scores[duo.turn - 1] = score;
-      if (duo.turn === 1) { duo.turn = 2; state = 'duoReady'; sfx('level'); } else { newBest = false; sfx('level'); }
+      if (duo.turn === 1) { duo.turn = 2; state = 'duoReady'; sfx('level'); } else { newBest = false; sfx('level'); unlock('duo'); }
       return;
     }
     const earned = mode === 'free' ? Math.floor(score / 2) : score;   // free play earns coins at half rate
     coins += earned; saveShop();                       // points become coins for the shop
     life.coins += earned; saveLife();
-    if (mode === 'free') { newBest = false; sfx('end'); return; }   // free play doesn't change your bests
+    if (mode === 'free') { newBest = false; sfx('end'); unlock('free'); return; }   // free play doesn't change your bests
     if (mode === 'rush') {                             // boss rush keeps its own best
       newBest = rushBeaten > rushBest;
       if (newBest) { rushBest = rushBeaten; try { localStorage.setItem('poopRushBest', rushBest); } catch (e) {} }
+      if (rushBeaten >= 5) unlock('rush5');
       sfx(newBest ? 'level' : 'end');
       return;
     }
@@ -1508,15 +1524,18 @@ function drawList(title, rows, footer, bg) {
   label(footer, W / 2, H - 28, Math.min(16, W / 24), '#ff7ad9');
 }
 
-function drawTrophies() {
+const TROPHIES_PER_PAGE = 10;
+const trophyPages = () => Math.ceil(ACHIEVEMENTS.length / TROPHIES_PER_PAGE);
+function drawTrophies() {                              // 10 per page, tap for the next page
   ctx.fillStyle = '#1e1205'; ctx.fillRect(0, 0, W, H);
+  const page = ACHIEVEMENTS.slice((showTrophies - 1) * TROPHIES_PER_PAGE, showTrophies * TROPHIES_PER_PAGE);
   // Short screens show two columns so the rows don't squash together.
-  const cols = (H - 140) / ACHIEVEMENTS.length < 40 && W > 600 ? 2 : 1;
-  const perCol = Math.ceil(ACHIEVEMENTS.length / cols);
+  const cols = (H - 140) / page.length < 40 && W > 600 ? 2 : 1;
+  const perCol = Math.ceil(page.length / cols);
   const rowH = Math.min(52, (H - 140) / perCol), fs = Math.min(18, W / 24 / cols * 1.4, rowH * 0.42);
   label(`🏆 Achievements ${unlocked.size}/${ACHIEVEMENTS.length}`, W / 2, 50, Math.min(36, W / 12), '#ffe14d');
   const colW = cols === 2 ? W / 2 : W;
-  ACHIEVEMENTS.forEach((a, i) => {
+  page.forEach((a, i) => {
     const col = Math.floor(i / perCol), left = col * colW + Math.max(16, colW / 2 - (cols === 2 ? 150 : 220));
     const y = 100 + (i % perCol) * rowH, got = unlocked.has(a.id);
     ctx.globalAlpha = got ? 1 : 0.45;
@@ -1525,7 +1544,7 @@ function drawTrophies() {
     label(a.how, left + 44, y + fs * 0.6, fs * 0.8, '#ddd', false, 'left');
     ctx.globalAlpha = 1;
   });
-  label('Tap anywhere to go back', W / 2, H - 28, Math.min(18, W / 22), '#ff7ad9');
+  label(`Page ${showTrophies}/${trophyPages()} · tap for ${showTrophies < trophyPages() ? 'the next page' : 'done'}`, W / 2, H - 28, Math.min(18, W / 22), '#ff7ad9');
 }
 
 function drawTutorial() {
@@ -1816,6 +1835,7 @@ function takePhoto() {
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }, 'image/png');
   photoMsgUntil = performance.now() + 2500;
+  unlock('photo');
   sfx('magic');
 }
 
