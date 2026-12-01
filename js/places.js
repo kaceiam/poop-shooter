@@ -57,6 +57,9 @@ const PLACES = [
   { name: 'The Haunted House', icon: '👻', indoor: true, sky: ['#1a0f33', '#4a2a6b'], ground: '#3e3a4f', path: '#5d5470',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🔦', '🔦', '🍬', '🎃'],
     deco: [[0.08, 0.85, '🪦', 34], [0.3, 0.95, '🎃', 30], [0.72, 0.88, '🪦', 30], [0.92, 0.95, '🎃', 28]] },
+  { name: 'The Castle', icon: '🏰', sky: ['#81d4fa', '#e1f5fe'], ground: '#7cb342', path: '#9e9e9e',
+    people: ['🚶', '🚶‍♀️', '🤴', '👸', '💂', '💂‍♀️', '🏃', '🧍'], props: ['🛡️', '⚔️', '👑', '🍗'],
+    deco: [[0.08, 0.82, '🌳', 40], [0.9, 0.86, '🐴', 34], [0.6, 0.95, '🌼', 22]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -104,6 +107,28 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Castle') {
+    const now = performance.now() / 1000;
+    const cx = W * 0.5, cw = Math.min(300, W * 0.5), ch = hz * 0.55, tw = Math.max(26, cw * 0.16);
+    ctx.fillStyle = '#90a4ae'; ctx.fillRect(cx - cw / 2, hz - ch, cw, ch);           // the big stone wall
+    ctx.fillStyle = '#78909c';
+    for (const tx of [cx - cw / 2 - tw / 2, cx + cw / 2 - tw / 2, cx - tw / 2]) {      // three towers
+      const th = tx === cx - tw / 2 ? ch * 1.45 : ch * 1.25;
+      ctx.fillRect(tx, hz - th, tw, th);
+      for (let k = 0; k < 3; k++) ctx.fillRect(tx + k * tw / 2.5, hz - th - 8, tw / 4, 8);   // bumpy tops
+      ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 2; ctx.beginPath();               // flag pole and waving flag
+      ctx.moveTo(tx + tw / 2, hz - th - 8); ctx.lineTo(tx + tw / 2, hz - th - 30); ctx.stroke();
+      const wave = lowPower ? 0 : Math.sin(now * 4 + tx) * 4;
+      ctx.fillStyle = '#e53935'; ctx.beginPath(); ctx.moveTo(tx + tw / 2, hz - th - 30);
+      ctx.lineTo(tx + tw / 2 + 18, hz - th - 25 + wave); ctx.lineTo(tx + tw / 2, hz - th - 20); ctx.fill();
+      ctx.fillStyle = '#78909c';
+    }
+    for (let k = 0; k < Math.floor(cw / 22); k++) ctx.fillRect(cx - cw / 2 + k * 22, hz - ch - 8, 12, 8);   // bumpy wall top
+    ctx.fillStyle = '#4e342e'; ctx.beginPath();                                       // the gate
+    ctx.arc(cx, hz - ch * 0.35, Math.min(24, cw * 0.1), Math.PI, 0); ctx.lineTo(cx + Math.min(24, cw * 0.1), hz); ctx.lineTo(cx - Math.min(24, cw * 0.1), hz); ctx.fill();
+    ctx.fillStyle = '#4fc3f7'; ctx.fillRect(0, hz + 2, W, 10);                         // the moat
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(cx - 26, hz + 1, 52, 12);                  // drawbridge
+  }
   if (here.name === 'The Haunted House') {
     const top = pocketTop(), now = performance.now() / 1000;
     ctx.fillStyle = '#fff9c4'; ctx.beginPath(); ctx.arc(W * 0.82, hz * 0.32, Math.min(34, hz * 0.22), 0, Math.PI * 2); ctx.fill();   // full moon
@@ -442,5 +467,6 @@ const BOSSES = {
   'The Harbor':   ['🦑', 'The Kraken', '🏴‍☠️'],
   'Candy Town':   ['🧁', 'Cupcake Giant', '🍒'],
   'The Haunted House': ['👻', 'Big Boo', '🎩'],
+  'The Castle':   ['🐲', 'Castle Dragon', '👑'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
