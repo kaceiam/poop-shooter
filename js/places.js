@@ -131,8 +131,9 @@ function drawPlace() {
     for (let i = 0; i < 8; i += 2) ctx.fillRect(i * W / 8, hz, W / 8, top - hz);
     ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;                   // the field lines
     ctx.beginPath(); ctx.moveTo(W / 2, hz); ctx.lineTo(W / 2, top);
-    ctx.moveTo(W / 2 + Math.min(70, (top - hz) * 0.35), (hz + top) / 2);
-    ctx.ellipse(W / 2, (hz + top) / 2, Math.min(70, (top - hz) * 0.35), Math.min(70, (top - hz) * 0.35) * 0.55, 0, 0, Math.PI * 2);
+    const cr = Math.max(8, Math.min(70, (top - hz) * 0.35));                        // centre circle (never below 8, even on tiny screens)
+    ctx.moveTo(W / 2 + cr, (hz + top) / 2);
+    ctx.ellipse(W / 2, (hz + top) / 2, cr, cr * 0.55, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
   if (here.name === 'The Castle') {

@@ -446,7 +446,7 @@ function land(p) {
   splats.push({ x: p.tx, y: p.ty, size: p.size, life: 4, magic: !!ANIMALS[p.animal].homing, ice: !!ANIMALS[p.animal].freeze });
   if (place().snowy) Object.assign(splats[splats.length - 1], { vx: 140, got: new Set() });   // on the mountain, poop rolls downhill
   if (ANIMALS[p.animal].roll && !p.mini) {           // hedgehog: the poop rolls across the ground like a bowling ball
-    Object.assign(splats[splats.length - 1], { vx: p.tx < W / 2 ? 380 : -380, got: new Set(), roll: true });
+    Object.assign(splats[splats.length - 1], { vx: p.tx < W / 2 ? 380 : -380, got: new Set(), roll: true, hits: 0 });
     addText(p.tx, p.ty - 60, 'Rolling! 🦔', '#ffcc80');
   }
   if (ANIMALS[p.animal].freeze) freezeAround(p.tx, p.ty);   // penguin!
@@ -484,13 +484,15 @@ function land(p) {
     }
   }
   if (hits) sfx('eww');
+  if (hits && p.swarm && ++p.swarm.hits >= 3) unlock('swarm');   // every bee in the swarm hit
   if (hits >= 2) { addPoints(hits); addText(p.tx, p.ty - 110, `${hits} AT ONCE!`, '#9ff'); }
   if (ANIMALS[p.animal].chain && hits && !p.chained) chainPoop(p);   // dragon: fiery poop jumps to people nearby
   if (ANIMALS[p.animal].swarm && !p.buzz) {            // bee: little buzzing poops chase the nearest people
     const near = people.filter(q => !q.hit && Math.hypot(q.x - p.tx, q.y - 35 * q.scale - p.ty) < 350)
       .sort((a, b) => Math.hypot(a.x - p.tx, a.y - p.ty) - Math.hypot(b.x - p.tx, b.y - p.ty))
       .slice(0, ANIMALS[p.animal].swarm);
-    for (const t of near) poops.push({ sx: p.tx, sy: p.ty, tx: t.x, ty: t.y - 35 * t.scale, t: 0, dur: 0.6, size: Math.max(20, p.size * 0.75), animal: p.animal, buzz: true, mini: true, follow: t });
+    const swarm = { hits: 0 };                         // the bees count their hits together
+    for (const t of near) poops.push({ sx: p.tx, sy: p.ty, tx: t.x, ty: t.y - 35 * t.scale, t: 0, dur: 0.6, size: Math.max(20, p.size * 0.75), animal: p.animal, buzz: true, mini: true, follow: t, swarm });
     if (near.length) addText(p.tx, p.ty - 70, 'Bzzzz! 🐝', '#ffeb3b');
   }
 }
@@ -516,7 +518,7 @@ function rollSplat(s, dt) {
     const size = 70 * person.scale;
     if (Math.abs(person.x - s.x) < size * 0.35 + s.size * 0.3 && Math.abs(person.y - s.y) < size * 0.5) {
       s.got.add(person);
-      if (strike(person, true, s.x, s.y)) sfx('eww');
+      if (strike(person, true, s.x, s.y)) { sfx('eww'); if (s.roll && ++s.hits >= 3) unlock('strike'); }   // 3 in one roll: a strike!
     }
   }
 }
@@ -654,6 +656,9 @@ const ACHIEVEMENTS = [
   { id: 'castle', icon: '🏰', name: 'Royal visitor', how: 'Reach the castle' },
   { id: 'stadium', icon: '🏟️', name: 'Big game', how: 'Reach the stadium' },
   { id: 'target30', icon: '🎯', name: 'Sharpshooter', how: 'Score 30 in Target practice' },
+  { id: 'strike',   icon: '🎳', name: 'Bowling strike', how: 'Splat 3 people with one hedgehog roll' },
+  { id: 'swarm',    icon: '🐝', name: 'Buzz off', how: 'All 3 bees in a swarm hit someone' },
+  { id: 'perfect',  icon: '💯', name: 'Perfect aim', how: 'Score 15+ in Target practice with no oops' },
   { id: 'rush5',   icon: '👑', name: 'Boss buster', how: 'Beat 5 bosses in one Boss Rush' },
   { id: 'duo',     icon: '👥', name: 'Best friends', how: 'Finish a 2 Players game' },
   { id: 'zen50',   icon: '🧘', name: 'So relaxed', how: 'Splat 50 people in one Zen session' },
@@ -1339,6 +1344,7 @@ function update(dt) {
       newBest = score > targetBest;
       if (newBest) { targetBest = score; try { localStorage.setItem('poopTargetBest', targetBest); } catch (e) {} }
       if (score >= 30) unlock('target30');
+      if (score >= 15 && targetOops === 0) unlock('perfect');
       sfx(newBest ? 'level' : 'end');
       return;
     }
@@ -1541,16 +1547,16 @@ function drawShop() {
 }
 // ---- How to play: 4 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01c';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01d';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🐝', 'Bee', 'New in the shop: a swarm chases 3 people'],
+  ['🏟️', 'The Stadium', 'The crowd does the wave! Boss: Mega Mascot'],
+  ['🏆', '6 new achievements', 'Bowling strike, Buzz off, Perfect aim and more'],
   ['🎯', 'Target practice', 'Only splat people with a target! (G)'],
   ['🦔', 'Hedgehog', 'New in the shop: poop rolls like a bowling ball'],
   ['🏰', 'The Castle', 'Towers, flags, a moat and the Castle Dragon'],
   ['🎁', 'Daily surprise', 'A new silly twist every day, like giant poops'],
   ['🐢', 'Turtle', 'New in the shop: everyone moves in slow motion'],
-  ['👻', 'Haunted house', 'A spooky new place with the boss Big Boo'],
-  ['🐸', 'Frog', 'New in the shop: pulls people together, then splats them'],
-  ['🗺️', 'Free play', 'Play in any place you have reached (F)'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}
