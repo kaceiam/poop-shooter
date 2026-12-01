@@ -213,7 +213,7 @@ function tapHat(h) {
     shopMsg = `You need ${h.price - coins} more coins for the ${h.name}!`; sfx('empty'); return;
   } else {
     coins -= h.price; saveShop(); hatsOwned.add(h.id); hatOn = h.id;
-    unlock('hat');
+    unlock('hat'); if (ANIMAL_HATS.every(x => hatsOwned.has(x.id))) unlock('allhats');
     shopMsg = `You got the ${h.name}! ${h.emoji}`; sfx('power');
   }
   saveHats();
@@ -226,6 +226,7 @@ function buy(a) {
   if (coins < a.price) { shopMsg = `You need ${a.price - coins} more coins for the ${a.name}!`; sfx('empty'); return; }
   coins -= a.price; owned.add(a.name); saveShop();
   unlock('buy'); if (ANIMALS.every(isOwned)) unlock('allshop');
+  if (ANIMALS.filter(x => x.price && isOwned(x)).length >= 5) unlock('buy5');
   shopMsg = `You got the ${a.name}! ${a.emoji}`;
   sfx('power');
 }
@@ -721,7 +722,11 @@ const ACHIEVEMENTS = [
   { id: 'buy',     icon: '🛒', name: 'New friend', how: 'Buy an animal in the shop' },
   { id: 'hat',     icon: '🎩', name: 'Looking sharp', how: 'Buy a hat' },
   { id: 'streak3', icon: '📅', name: 'Regular', how: 'Play 3 days in a row' },
+  { id: 'buy5',    icon: '🦁', name: 'Zookeeper', how: 'Own 5 shop animals' },
   { id: 'allshop', icon: '🐸', name: 'Collector', how: 'Own every shop animal' },
+  { id: 'allhats', icon: '👒', name: 'Fashion show', how: 'Own every hat' },
+  { id: 'lucky',   icon: '🎡', name: 'Lucky spin', how: 'Win a hat from the daily spin' },
+  { id: 'medals5', icon: '🏅', name: 'Medal hunter', how: 'Win a medal in 5 different places' },
 ];
 let unlocked = new Set(), stats = { dodgers: 0, powers: 0 }, showTrophies = false, toast = null;
 try {
@@ -1250,6 +1255,7 @@ function freeEnd() {                                   // called when a Free pla
   freeMedal = medalFor(score);
   newMedal = !!freeMedal && (!old || old[0] < freeMedal[0]);
   if (freeMedal && freeMedal[0] >= 50) unlock('gold');
+  if (Object.values(medals).filter(s => medalFor(s)).length >= 5) unlock('medals5');
 }
 function startFree(i) {
   startGame();
@@ -1671,16 +1677,16 @@ function drawShop() {
 }
 // ---- How to play: 6 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01h';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01i';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🦖', 'T-Rex', 'New in the shop: STOMP! Umbrellas drop'],
+  ['🏆', '4 new achievements', 'Zookeeper, Fashion show, Lucky spin, Medal hunter'],
   ['🌸', 'Blossom Garden', 'Watch the wind, it blows your poops!'],
-  ['🐿️', 'Squirrel', 'New in the shop: acorn traps'],
-  ['🧟', 'Survival', "Don't let 5 people get away! (V)"],
   ['⛸️', 'The Ice Rink', 'Every poop slides across the ice'],
+  ['🧟', 'Survival', "Don't let 5 people get away! (V)"],
   ['🏅', 'Medals', 'Win bronze, silver or gold in Free play'],
   ['🎡', 'Daily spin', 'A free spin every day for coins or a hat'],
   ['🌋', 'The Volcano', 'Lava, smoke and sizzling poops. Boss: Lava Rex'],
-  ['🏰', 'The Castle', 'Towers, flags, a moat and the Castle Dragon'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}
@@ -1704,7 +1710,8 @@ function finishSpin() {
   spin.done = true;
   if (kind === '🎩') {
     const left = ANIMAL_HATS.filter(h => !hatsOwned.has(h.id)), h = left[Math.floor(Math.random() * left.length)];
-    hatsOwned.add(h.id); hatOn = h.id; saveHats();
+    hatsOwned.add(h.id); hatOn = h.id; saveHats(); unlock('lucky');
+    if (ANIMAL_HATS.every(x => hatsOwned.has(x.id))) unlock('allhats');
     spin.msg = `You won a ${h.name} ${h.emoji} for your animal!`;
   } else {
     coins += n; saveShop();
