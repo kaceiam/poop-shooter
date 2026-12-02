@@ -647,7 +647,7 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
   const pts = mode === 'target' && !person.golden && !person.boss ? 3 : person.points;   // every target is worth 3
   const got = addPoints(pts * (person.boss ? 1 : Math.min(3, streak)));   // boss is always 10
   const star = isStar ? addPoints(1) : 0;             // star animal: +1 bonus
-  if (person.golden) unlock('golden');
+  if (person.golden) { unlock('golden'); if (ANIMALS[current].seek) unlock('eagleeye'); }
   const words = person.golden ? ['MY GOLD!', 'NOT THE SPARKLES!'] : person.skater ? SKATER_YUCKS : person.hadUmbrella ? UMBRELLA_YUCKS : YUCKS;
   addText(person.x, person.y - size - 10, words[Math.floor(Math.random() * words.length)], '#fff');
   addText(person.x, person.y - size - 40, '+' + (got + star) + (star ? ' ⭐' : ''), '#ffe14d');
@@ -739,6 +739,10 @@ const ACHIEVEMENTS = [
   { id: 'train', icon: '🚉', name: 'All aboard', how: 'Reach the train station' },
   { id: 'west', icon: '🤠', name: 'Yee-haw', how: 'Reach Wild West Town' },
   { id: 'playground', icon: '🛝', name: 'Recess!', how: 'Reach the playground' },
+  { id: 'pink3', icon: '💗', name: 'Pink party', how: 'Have 3 people pink at once (flamingo)' },
+  { id: 'eagleeye', icon: '🦅', name: 'Eagle eye', how: 'Splat a golden person with the eagle' },
+  { id: 'worldtour', icon: '🌍', name: 'World tour', how: 'Visit every place' },
+  { id: 'keepgoing', icon: '▶️', name: 'Never give up', how: 'Use Keep going after a game' },
   { id: 'target30', icon: '🎯', name: 'Sharpshooter', how: 'Score 30 in Target practice' },
   { id: 'strike',   icon: '🎳', name: 'Bowling strike', how: 'Splat 3 people with one hedgehog roll' },
   { id: 'swarm',    icon: '🐝', name: 'Buzz off', how: 'All 3 bees in a swarm hit someone' },
@@ -814,7 +818,7 @@ if (!Array.isArray(life.days)) life.days = [];         // which days you played,
 function saveLife() { try { localStorage.setItem('poopLife', JSON.stringify(life)); } catch (e) {} }
 function trackTime(dt) {
   life.seconds += dt;
-  if (!life.places.includes(place().name)) life.places.push(place().name);
+  if (!life.places.includes(place().name)) { life.places.push(place().name); if (PLACES.every(pl => life.places.includes(pl.name))) unlock('worldtour'); }   // somewhere new (been everywhere?)
   lifeSaveTimer += dt;
   if (lifeSaveTimer > 5) { lifeSaveTimer = 0; saveLife(); }   // save every few seconds, not every frame
 }
@@ -1333,7 +1337,7 @@ let contBtn = null;                                    // where the "Keep going"
 const contLevel = () => Math.floor((level - 1) / 2) * 2 + 1;
 function continueGame() {
   const L = contLevel();
-  startGame(); level = L; startLevel();
+  startGame(); level = L; startLevel(); unlock('keepgoing');
   addText(W / 2, horizon() + 60, `▶ Back to ${place().icon} ${place().name}!`, '#9ff', 2.5);
 }
 function playAgain() {                                 // "play again" keeps the same mode
@@ -1416,7 +1420,7 @@ function spreadPink(dt) {
     for (const q of people) {
       if (q.hit || q === p || q.boss) continue;
       if (Math.abs(q.x - p.x) < 30 * (p.scale + q.scale) && Math.abs(q.y - p.y) < 40 * (p.scale + q.scale) * 0.6) {
-        if (strike(q, true, q.x, q.y - 35 * q.scale, true)) { q.pink = 2.5; sfx('eww'); addText(q.x, q.y - 100 * q.scale, 'PINK! 🦩', '#f48fb1'); }
+        if (strike(q, true, q.x, q.y - 35 * q.scale, true)) { q.pink = 2.5; sfx('eww'); addText(q.x, q.y - 100 * q.scale, 'PINK! 🦩', '#f48fb1'); if (people.filter(z => z.pink > 0).length >= 3) unlock('pink3'); }
       }
     }
   }
