@@ -87,6 +87,8 @@ const ANIMALS = [
     price: 900, shopText: 'Lucky poop: 1 in 3 splats gets a +5 bonus' },
   { name: 'Snake',    emoji: '🐍', food: '🥚', foodName: 'eggs', maxAmmo: 2, perFood: 1, splat: 28, speed: 1.1, slither: true,
     price: 950, shopText: 'Poop slithers after the nearest person' },
+  { name: 'Crocodile', emoji: '🐊', food: '🍗', foodName: 'chicken', maxAmmo: 2, perFood: 1, splat: 30, speed: 1.0, chomp: true,
+    price: 1000, shopText: 'SNAP! Big jaws splat everyone in a wide row' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -278,6 +280,7 @@ const REACTIONS = {
   Eagle:    ['scared',  ['An EAGLE! 🦅', 'Duck and cover!']],
   Ladybug:  ['curious', ['A ladybug! 🐞', 'Make a wish!']],
   Snake:    ['scared',  ['SNAKE! 🐍', 'Sssscary!']],
+  Crocodile: ['scared', ['CROC! 🐊', 'Not my toes!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -498,6 +501,15 @@ function land(p) {
   splats.push({ x: p.tx, y: p.ty, size: p.size, life: place().hot ? 1.5 : 4, hot: !!place().hot, magic: !!ANIMALS[p.animal].homing, ice: !!ANIMALS[p.animal].freeze });
   if (place().snowy) Object.assign(splats[splats.length - 1], { vx: 140, got: new Set() });   // on the mountain, poop rolls downhill
   if (place().icy && !p.drop) Object.assign(splats[splats.length - 1], { vx: (p.tx >= p.sx ? 1 : -1) * 240, got: new Set(), slide: true });   // ice rink: poop slides along
+  if (ANIMALS[p.animal].chomp && !p.mini) {            // crocodile: big jaws snap shut on everyone in a wide row
+    chomps.push({ x: p.tx, y: p.ty, life: 0.6 });
+    for (const q of people) {
+      if (q.hit) continue;
+      const bodyY = q.y - 70 * q.scale * 0.45;
+      if (Math.abs(q.x - p.tx) < 150 && Math.abs(bodyY - p.ty) < 30 + 20 * q.scale) { if (strike(q, true, q.x, bodyY, true)) sfx('eww'); }
+    }
+    addText(p.tx, p.ty - 70, 'SNAP! 🐊', '#a5d6a7');
+  }
   if (ANIMALS[p.animal].slither && !p.mini) {          // snake: the poop slithers after the nearest person
     const near = people.filter(q => !q.hit && !q.boss).sort((a, b) => Math.hypot(a.x - p.tx, a.y - p.ty) - Math.hypot(b.x - p.tx, b.y - p.ty))[0];
     if (near) Object.assign(splats[splats.length - 1], { vx: (near.x >= p.tx ? 1 : -1) * 320, got: new Set(), slide: true, snake: near });
@@ -684,6 +696,7 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
 let clouds = [], storms = [], slowmoTime = 0;
 let wind = 0, windTimer = 0;                            // Blossom Garden: a breeze pushes poops sideways
 let shake = 0;                                          // T-Rex stomp: the screen shakes for a moment
+let chomps = [];                                        // crocodile jaws snapping (just for looks)
 let lastEarned = 0, shuffleTimer = 10;                  // coins from the last game; animal-shuffle days
 // Whale storms rain little poops around the spot for a few seconds (the drops don't make new storms).
 function updateStorms(dt) {
@@ -1459,7 +1472,7 @@ function finishTutorial() {
 }
 function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
-  powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
+  powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; chomps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
   reactTimer = 5;
   const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground', 'The Water Park': 'waterpark', 'Pumpkin Patch': 'pumpkin', 'The Aquarium': 'aquarium', 'The North Pole': 'northpole' }[place().name];
   if (placeId) unlock(placeId);
@@ -1646,6 +1659,7 @@ function update(dt) {
   updateClouds(dt);
   updateTraps(dt);
   spreadPink(dt);
+  for (const c of chomps) c.life -= dt; chomps = chomps.filter(c => c.life > 0);
   updateStorms(dt);
   slowmoTime = Math.max(0, slowmoTime - dt);
   if (state === 'play' && !tut && mode !== 'rush' && mode !== 'duo' && mode !== 'free' && mode !== 'target' && mode !== 'survive' && levelScore >= goal()) levelUp();
@@ -1816,14 +1830,14 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01v';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01w';                         // change this after each update so the note shows again
 const NEWS = [
   ['🎅', 'The North Pole', 'Northern lights and a Giant Reindeer'],
+  ['🐊', 'Crocodile', 'New in the shop: SNAP! Big jaws'],
   ['🔥', 'Streak bonus', 'Play every day: up to 50 coins a day'],
   ['🕶️', '6 new hats', 'Shades, headphones, a donut, a diamond...'],
   ['📖', 'Boss book', 'Collect all 31 bosses (Stats, page 3)'],
   ['🐠', 'The Aquarium', 'Fish tanks and a Giant Octopus'],
-  ['🐍', 'Snake', 'New in the shop: poop slithers after people'],
   ['🎃', 'Pumpkin Patch', 'Scarecrow, a red barn and a Giant Turkey'],
   ['🏊', 'The Water Park', 'Poops in the pool make big splashes!'],
 ];
@@ -2112,6 +2126,12 @@ function draw() {
     ctx.globalAlpha = 1;
   }
   for (const t of traps) if (t.life > 2 || Math.floor(t.life * 6) % 2) emoji('🌰', t.x, t.y + 8, 22);   // acorn traps (blink when nearly gone)
+  for (const c of chomps) {                            // crocodile jaws: open wide, then SNAP
+    const k = 1 - c.life / 0.6, gap = Math.max(0, 1 - k * 2) * 40;
+    ctx.fillStyle = '#558b2f'; ctx.fillRect(c.x - 150, c.y - 14 - gap, 300, 14); ctx.fillRect(c.x - 150, c.y + gap, 300, 14);
+    ctx.fillStyle = '#fff'; for (let i = -140; i < 150; i += 20) { ctx.beginPath(); ctx.moveTo(c.x + i, c.y - gap); ctx.lineTo(c.x + i + 6, c.y - gap + 8); ctx.lineTo(c.x + i + 12, c.y - gap); ctx.moveTo(c.x + i + 10, c.y + gap); ctx.lineTo(c.x + i + 16, c.y + gap - 8); ctx.lineTo(c.x + i + 22, c.y + gap); ctx.fill(); }
+    emoji('🐊', c.x - 170, c.y, 40);
+  }
   for (const c of clouds) {                            // green stink clouds (and pufferfish puffs)
     if (c.puff) {                                      // a spiky yellow ball that grows
       ctx.globalAlpha = Math.min(0.6, c.life);
