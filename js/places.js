@@ -81,6 +81,9 @@ const PLACES = [
   { name: 'Cloud Kingdom', icon: '☁️', bouncy: true, indoor: true, sky: ['#b39ddb', '#e1f5fe'], ground: '#fafafa', path: '#e3f2fd',
     people: ['🚶', '🚶‍♀️', '🧚', '🧚‍♂️', '🏃', '🧍', '🧍‍♀️'], props: ['🎈', '🪁', '⭐', '🌈'],
     deco: [[0.08, 0.85, '☁️', 40], [0.92, 0.86, '☁️', 36], [0.55, 0.96, '⭐', 18]] },
+  { name: 'The Campsite', icon: '🏕️', indoor: true, sky: ['#0d1b2a', '#1b3a4b'], ground: '#33691e', path: '#6d4c41',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🔦', '🍢', '🎒', '🪵'],
+    deco: [[0.08, 0.85, '🌲', 44], [0.92, 0.86, '🌲', 40], [0.6, 0.96, '🍄', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -122,12 +125,34 @@ function drawPlace() {
   const sky = ctx.createLinearGradient(0, 0, 0, hz);
   sky.addColorStop(0, here.sky[0]); sky.addColorStop(1, here.sky[1]);
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz);
-  if (!here.indoor) {                                  // no sun or clouds inside the mall
+  if (!here.indoor) {                                  // no sun or clouds indoors or at night (indoor = no sky stuff)
     emoji('☀️', W * 0.8, 92, 50);
     emoji('☁️', W * 0.25, 50, 50); emoji('☁️', W * 0.6, 80, 40);
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Campsite') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    ctx.fillStyle = '#fff';                                                          // stars
+    for (let i = 0; i < 30; i++) ctx.fillRect((i * 97) % W, (i * 53) % (hz * 0.7), 2, 2);
+    ctx.fillStyle = '#fff9c4'; ctx.beginPath(); ctx.arc(W * 0.8, Math.min(92, hz * 0.5), Math.min(22, hz * 0.15), 0, Math.PI * 2); ctx.fill();   // moon
+    for (let i = 0; i < 7; i++) emoji('🌲', (i + 0.5) * W / 7, hz - 22, Math.min(56, hz * 0.45));   // dark forest
+    for (const [tx, c] of [[0.3, '#ff7043'], [0.72, '#42a5f5']]) {                   // tents
+      const x = W * tx, s = Math.min(60, hz * 0.4);
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - s, hz + 6); ctx.lineTo(x, hz - s * 0.9); ctx.lineTo(x + s, hz + 6); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.moveTo(x - s * 0.25, hz + 6); ctx.lineTo(x, hz - s * 0.4); ctx.lineTo(x + s * 0.25, hz + 6); ctx.fill();
+    }
+    const fx = W * 0.5, fy = hz + 14, flick = lowPower ? 1 : 1 + Math.sin(now * 12) * 0.08;
+    ctx.fillStyle = 'rgba(255,167,38,0.18)'; ctx.beginPath(); ctx.arc(fx, fy, 90 * flick, 0, Math.PI * 2); ctx.fill();   // campfire glow
+    emoji('🪵', fx, fy + 8, 30); emoji('🔥', fx, fy - 10, 34 * flick);
+    if (!lowPower) {                                                                  // fireflies
+      ctx.fillStyle = '#eeff41';
+      for (let i = 0; i < 12; i++) {
+        const x = (i * 131 + Math.sin(now * 0.7 + i) * 40 + W) % W, y = hz + ((i * 47) % Math.max(1, top - hz - 20)) + Math.cos(now + i) * 10;
+        if (Math.sin(now * 3 + i * 2) > 0) ctx.fillRect(x, y, 3, 3);
+      }
+    }
+  }
   if (here.name === 'Cloud Kingdom') {
     const top = pocketTop(), now = performance.now() / 1000;
     const rc = ['#ef5350', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2'];   // a big rainbow
@@ -645,5 +670,6 @@ const BOSSES = {
   'Blossom Garden': ['🐼', 'Giant Panda', '🎋'],
   'The Museum':   ['🗿', 'Living Statue', '🎩'],
   'Cloud Kingdom': ['🧞', 'Cloud Genie', '✨'],
+  'The Campsite': ['🧌', 'Forest Troll', '🍄'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
