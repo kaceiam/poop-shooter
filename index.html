@@ -642,6 +642,9 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
   if (person.boss) { person.hp = 0; addText(W / 2, horizon() + 40, `${person.bossName || 'BOSS'} DOWN! 🎉`, '#ffe14d'); unlock('boss'); burst(person.x, person.y - size, 60); dailyEvent('boss');
     if (mode === 'rush') { rushBeaten++; level++; }   // boss rush: the next boss is faster (and somewhere new)
     life.bosses++;
+    if (!Array.isArray(life.bossNames)) life.bossNames = [];
+    if (person.bossName && !life.bossNames.includes(person.bossName)) life.bossNames.push(person.bossName);   // for the boss book
+    if (life.bossNames.length >= 10) unlock('bosses10');
   }
   if (person.dodger) { countStat('dodgers', 5, 'dodger5'); dailyEvent('dodgers'); }
   if (person.skater) dailyEvent('skaters');
@@ -759,6 +762,7 @@ const ACHIEVEMENTS = [
   { id: 'waterpark', icon: '🏊', name: 'Making a splash', how: 'Reach the water park' },
   { id: 'pumpkin', icon: '🎃', name: 'Pick a pumpkin', how: 'Reach the pumpkin patch' },
   { id: 'aquarium', icon: '🐠', name: 'Fish watcher', how: 'Reach the aquarium' },
+  { id: 'bosses10', icon: '📖', name: 'Boss collector', how: 'Beat 10 different bosses (see the boss book)' },
   { id: 'pink3', icon: '💗', name: 'Pink party', how: 'Have 3 people pink at once (flamingo)' },
   { id: 'eagleeye', icon: '🦅', name: 'Eagle eye', how: 'Splat a golden person with the eagle' },
   { id: 'worldtour', icon: '🌍', name: 'World tour', how: 'Visit every place' },
@@ -882,6 +886,28 @@ function streaks() {
   }
   return { current, best: Math.max(best, current) };
 }
+// ---- Boss book (the third page of stats): every place's giant boss, grey until you beat it ----
+function drawBossBook() {
+  ctx.fillStyle = '#2a1b10'; ctx.fillRect(0, 0, W, H);
+  const got = life.bossNames || [], short = H < 450;
+  label('📖 Boss book', W / 2, short ? 24 : 40, Math.min(short ? 24 : 30, W / 13), '#ffe14d');
+  label(`You've beaten ${PLACES.filter(pl => got.includes(BOSSES[pl.name][1])).length} of ${PLACES.length} bosses`, W / 2, short ? 48 : 74, Math.min(16, W / 24), '#fff', true, 'center', W - 24);
+  const top = short ? 60 : 96, avail = H - top - (short ? 26 : 54);
+  const cols = Math.max(3, Math.min(10, Math.floor((W - 24) / (short ? 62 : W < 600 ? 84 : 110)))), rows = Math.ceil(PLACES.length / cols);
+  const cw = Math.min(120, (W - 24) / cols), ch = Math.min(96, avail / rows), x0 = W / 2 - (cols * cw) / 2;
+  PLACES.forEach((pl, i) => {
+    const [em, name, crown] = BOSSES[pl.name], have = got.includes(name);
+    const x = x0 + (i % cols) * cw, y = top + Math.floor(i / cols) * ch;
+    ctx.fillStyle = have ? 'rgba(255,224,130,0.18)' : 'rgba(255,255,255,0.05)';
+    ctx.beginPath(); ctx.roundRect(x + 4, y + 4, cw - 8, ch - 8, 12); ctx.fill();
+    ctx.globalAlpha = have ? 1 : 0.25;
+    emoji(em, x + cw / 2, y + ch * 0.42, Math.min(34, ch * 0.42));
+    if (crown && have) emoji(crown, x + cw / 2, y + ch * 0.16, Math.min(16, ch * 0.2));
+    ctx.globalAlpha = 1;
+    label(have ? name : '???', x + cw / 2, y + ch * 0.8, Math.min(13, ch * 0.16), have ? '#fff' : '#a1887f', true, 'center', cw - 10);
+  });
+  label('Bosses come every 3 levels · tap anywhere to go back', W / 2, H - (short ? 12 : 24), Math.min(13, W / 34), '#ff7ad9', true, 'center', W - 16);
+}
 function drawCalendar() {
   ctx.fillStyle = '#1b2a10'; ctx.fillRect(0, 0, W, H);
   const { current, best } = streaks();
@@ -901,7 +927,7 @@ function drawCalendar() {
     label(String(d.getDate()), x + 10, y + 13, Math.min(12, cell * 0.25), future ? '#556' : '#ddd', false, 'left');
     if (played) emoji('💩', x + cell / 2, y + cell * 0.58, cell * 0.42);
   }
-  label('Tap anywhere to go back', W / 2, H - 26, Math.min(16, W / 24), '#ff7ad9');
+  label('Tap to see your boss book 📖', W / 2, H - 26, Math.min(16, W / 24), '#ff7ad9');
 }
 
 function countStat(name, need, id) { stats[name]++; saveAch(); if (stats[name] >= need) unlock(id); }
@@ -1119,7 +1145,7 @@ canvas.addEventListener('pointerdown', e => {
       if (cell) startFree(cell.i);
       return;
     }
-    if (showStats) { showStats = showStats === 1 ? 2 : 0; return; }   // stats, then the calendar, then close
+    if (showStats) { showStats = showStats < 3 ? showStats + 1 : 0; return; }   // stats, then the calendar, then the boss book, then close
     if (helpPage) { helpPage = helpPage < HELP_PAGES.length ? helpPage + 1 : 0; return; }   // tap for the next page
     if (Math.abs(p.y - trophyLineY()) < 22) {          // bottom row: shop | help | achievements
       const q = Math.floor(p.x / (W / 4));            // shop | help | stats | achievements
@@ -1776,12 +1802,12 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01r';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01s';                         // change this after each update so the note shows again
 const NEWS = [
+  ['📖', 'Boss book', 'Collect all 31 bosses (Stats, page 3)'],
   ['🐠', 'The Aquarium', 'Fish tanks and a Giant Octopus'],
   ['🐍', 'Snake', 'New in the shop: poop slithers after people'],
   ['🎃', 'Pumpkin Patch', 'Scarecrow, a red barn and a Giant Turkey'],
-  ['🏁', 'End game', 'Pause, then End game (Q) to finish early'],
   ['🏊', 'The Water Park', 'Poops in the pool make big splashes!'],
   ['🤠', 'Wild West Town', 'Saloon, tumbleweeds and a Rodeo Rider'],
   ['🦩', 'Flamingo', 'New in the shop: pink poop spreads!'],
@@ -2190,7 +2216,7 @@ function draw() {
     label('📊 Stats', W * 5 / 8, trophyLineY(), fs, '#c5e1a5', true, 'center', W / 4 - 6);
     label(`🏆 ${unlocked.size}/${ACHIEVEMENTS.length}`, W * 7 / 8, trophyLineY(), fs, '#ffe14d', true, 'center', W / 4 - 6);
     if (helpPage) drawHelp();
-    if (showStats === 1) drawStats(); else if (showStats === 2) drawCalendar();
+    if (showStats === 1) drawStats(); else if (showStats === 2) drawCalendar(); else if (showStats === 3) drawBossBook();
     if (showPicker) drawPicker();
     if (showNews && state === 'title') drawList("✨ What's new!", NEWS, 'Tap anywhere to close', '#1a1030');
     else if (showSpin && state === 'title') drawSpin();
