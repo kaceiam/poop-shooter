@@ -96,6 +96,9 @@ const PLACES = [
   { name: 'The Water Park', icon: '🏊', pool: true, sky: ['#29b6f6', '#e1f5fe'], ground: '#ffe0b2', path: null,
     people: ['🚶', '🚶‍♀️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️', '🏄', '🤸'], props: ['🛟', '🩱', '🍦', '🕶️'],
     deco: [[0.06, 0.85, '⛱️', 42], [0.94, 0.86, '🌴', 44], [0.55, 0.97, '🩴', 20]] },
+  { name: 'Pumpkin Patch', icon: '🎃', sky: ['#ffb74d', '#fff3e0'], ground: '#8d6e63', path: '#a1887f',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🎃', '🌽', '🍎', '🧺'],
+    deco: [[0.06, 0.85, '🎃', 36], [0.94, 0.86, '🌽', 38], [0.55, 0.96, '🍂', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -144,6 +147,25 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'Pumpkin Patch') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    ctx.fillStyle = '#9ccc65'; ctx.beginPath(); ctx.ellipse(W * 0.7, hz + 10, W * 0.45, hz * 0.35, 0, Math.PI, 0); ctx.fill();   // a green hill
+    const bx = W * 0.72, bs = Math.min(70, hz * 0.45);                               // red barn on the hill
+    ctx.fillStyle = '#c62828'; ctx.fillRect(bx - bs * 0.5, hz - bs * 0.95, bs, bs * 0.7);
+    ctx.beginPath(); ctx.moveTo(bx - bs * 0.6, hz - bs * 0.95); ctx.lineTo(bx, hz - bs * 1.35); ctx.lineTo(bx + bs * 0.6, hz - bs * 0.95); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(bx - bs * 0.15, hz - bs * 0.55, bs * 0.3, bs * 0.3);
+    const sx = W * 0.25, ss = Math.min(60, hz * 0.4);                                  // scarecrow
+    ctx.strokeStyle = '#6d4c41'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(sx, hz + 6); ctx.lineTo(sx, hz - ss); ctx.moveTo(sx - ss * 0.5, hz - ss * 0.7); ctx.lineTo(sx + ss * 0.5, hz - ss * 0.7); ctx.stroke();
+    ctx.fillStyle = '#5d4037'; ctx.fillRect(sx - ss * 0.2, hz - ss * 0.75, ss * 0.4, ss * 0.45);
+    emoji('🎃', sx, hz - ss * 1.0, ss * 0.45); emoji('👒', sx, hz - ss * 1.25, ss * 0.45);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < Math.ceil(W / 70); i++) {       // rows of pumpkins
+      emoji('🎃', i * 70 + 20 + r * 35, hz + 16 + r * 18, 18 - r * 2);
+    }
+    if (!lowPower) for (let i = 0; i < 6; i++) {                                     // leaves blowing about
+      const x = ((i * 191 + now * 50) % (W + 40)) - 20, y = ((i * 67) + now * 35) % top;
+      emoji('🍁', x, y, 14);
+    }
+  }
   if (here.name === 'The Water Park') {
     const top = pocketTop(), now = performance.now() / 1000, [p0, p1] = poolBand();
     ctx.fillStyle = '#e0f7fa'; ctx.fillRect(0, p0 - 6, W, p1 - p0 + 12);             // pool edge tiles
@@ -769,5 +791,6 @@ const BOSSES = {
   'Wild West Town': ['🏇', 'Rodeo Rider', '🤠'],
   'The Playground': ['🧸', 'Giant Teddy', '🎀'],
   'The Water Park': ['🐋', 'Big Splash', '🕶️'],
+  'Pumpkin Patch': ['🦃', 'Giant Turkey', '🎩'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
