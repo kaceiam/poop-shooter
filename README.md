@@ -15,7 +15,7 @@ A silly browser game by Kace. You've got an animal in your pocket. Squeeze it to
    People notice your animal too: some run from the elephant, some stop to stare at the unicorn (easy target!), and nobody likes the skunk smell.
    People with umbrellas ☂️ block your first poop, and skaters 🛹 zoom by fast (worth 3).
    Look out for rare 🌟 golden people (about 1 in 50): they sparkle, walk a bit faster and are worth 10 points!
-7. Every 2 levels you go somewhere new: 🌳 the park, then 🏖️ the beach, then 🏫 the school, then 🦁 the zoo, then 🎪 the carnival, then 🛍️ the mall, then 🚜 the farm, then 🌙 the moon (low gravity: floaty poops!), then 🐠 the reef (poops sink slowly), then 🏔️ the mountain (poops roll downhill!), then 🌃 the city at night, then 🌴 the jungle, then 🏜️ the desert, then 🏴‍☠️ the pirate harbor, then 🍭 Candy Town, then 👻 the haunted house, then 🏰 the castle, then 🏟️ the stadium, then 🌋 the volcano (poops sizzle away fast!), then 🛰️ the space station (floaty again!), then ⛸️ the ice rink (poops slide across the ice!), then 🌸 the Blossom Garden (watch the wind 🍃, it blows your poops sideways!), then 🏛️ the museum, then ☁️ Cloud Kingdom (every poop bounces!), then 🏕️ the campsite at night, then 🚉 the train station, then 🤠 Wild West Town, then 🛝 the playground, then 🏊 the water park (poops in the pool make big splashes!), then 🎃 the pumpkin patch, then 🐠 the aquarium, then 🎅 the North Pole, then 🦕 Dino Land, then 🐫 the pyramids, and then around again.
+7. Every 2 levels you go somewhere new (see **The places** below). Many places have their own twist, like floaty poops on the moon or wind in the Blossom Garden.
 8. On levels 3, 6, 9 and so on, a giant boss walks by. Hit it 3 times for 10 points! Every place has its own boss, like a giant snowman ☃️ on the mountain, a mega shark 🦈 at the reef and the Kraken 🦑 at the harbor.
    Want more bosses? Tap 👑 Boss Rush (top left of the start screen, or press B): 60 seconds of giant bosses, one after another, each faster than the last.
    Just want to relax? Tap 🧘 Zen (or press Z): no clock, no goals, just splat for fun. A new place every 20 splats. Tap 🏠 Done when you are finished.
@@ -31,6 +31,47 @@ Think you can hold them off? Tap 🧟 Survival (or press V): there's no clock, b
 14. Once a day the start screen shows a 🎡 daily spin. Tap to spin the wheel and win 10 to 50 coins, or a hat 🎩 you don't have yet!
 
 Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press **M** or tap the speaker to change the volume: 🔊 loud, 🔉 quiet, 🔇 off.  Press **H** or tap 🎉 for Party mode: silly hats and confetti! Press **P** or **Esc**, or tap ⏸️, to pause. While paused, tap 📸 Save photo (or press C) to save a picture of the game to your Downloads folder, or 🏁 End game (or press Q) to finish the round now and keep your coins. You can also switch on 🎵 Music there (or press N). On a slow phone or laptop, tap 🔋 Low power on the pause screen (or press L) to switch off weather and other extras. It turns itself on if the game runs slowly for a while. The game also pauses by itself when you switch to another tab.
+
+## The places
+
+| Levels | Place | Twist | Boss |
+|---|---|---|---|
+| 1-2 | 🌳 The Park | | 🚶‍♂️ Giant Gary |
+| 3-4 | 🏖️ The Beach | | 🏄‍♂️ Surf King |
+| 5-6 | 🏫 The School | | 🚶‍♂️ The Principal |
+| 7-8 | 🦁 The Zoo | zoo animals watch your shots | 🦍 Giant Gorilla |
+| 9-10 | 🎪 The Carnival | | 🤹 The Great Juggler |
+| 11-12 | 🛍️ The Mall | | 🚶‍♀️ Mega Shopper |
+| 13-14 | 🚜 The Farm | | 🐄 Big Bessie |
+| 15-16 | 🌙 The Moon | floaty poops, bigger splats | 🛸 Alien Mothership |
+| 17-18 | 🐠 The Reef | poops sink slowly | 🦈 Mega Shark |
+| 19-20 | 🏔️ The Mountain | poops roll downhill | ☃️ Giant Snowman |
+| 21-22 | 🌃 The City | rain, lots of umbrellas | 🕺 Disco King |
+| 23-24 | 🌴 The Jungle | | 🐊 Croc Boss |
+| 25-26 | 🏜️ The Desert | | 🦂 Giant Scorpion |
+| 27-28 | 🏴‍☠️ The Harbor | | 🦑 The Kraken |
+| 29-30 | 🍭 Candy Town | | 🧁 Cupcake Giant |
+| 31-32 | 👻 The Haunted House | | 👻 Big Boo |
+| 33-34 | 🏰 The Castle | | 🐲 Castle Dragon |
+| 35-36 | 🏟️ The Stadium | the crowd does the wave | 🐻 Mega Mascot |
+| 37-38 | 🌋 The Volcano | poops sizzle away fast | 🦖 Lava Rex |
+| 39-40 | 🛰️ The Space Station | floaty poops, bigger splats | 🤖 Mega Robot |
+| 41-42 | ⛸️ The Ice Rink | poops slide across the ice | 🐧 Emperor Penguin |
+| 43-44 | 🌸 Blossom Garden | wind blows your poops | 🐼 Giant Panda |
+| 45-46 | 🏛️ The Museum | | 🗿 Living Statue |
+| 47-48 | ☁️ Cloud Kingdom | every poop bounces | 🧞 Cloud Genie |
+| 49-50 | 🏕️ The Campsite | night time | 🧌 Forest Troll |
+| 51-52 | 🚉 The Train Station | trains whoosh by | 🧑‍✈️ Captain Conductor |
+| 53-54 | 🤠 Wild West Town | tumbleweeds | 🏇 Rodeo Rider |
+| 55-56 | 🛝 The Playground | | 🧸 Giant Teddy |
+| 57-58 | 🏊 The Water Park | poops in the pool splash big | 🐋 Big Splash |
+| 59-60 | 🎃 Pumpkin Patch | | 🦃 Giant Turkey |
+| 61-62 | 🐠 The Aquarium | | 🐙 Giant Octopus |
+| 63-64 | 🎅 The North Pole | northern lights | 🦌 Giant Reindeer |
+| 65-66 | 🦕 Dino Land | dinosaurs in the back | 🦕 Long-Neck |
+| 67-68 | 🐫 The Pyramids | | 🐫 Big Camel |
+
+After the last place it goes around again. Out of time? Tap ▶ Keep going to carry on from the place you reached.
 
 ## The animals
 
