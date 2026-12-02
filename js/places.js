@@ -105,6 +105,9 @@ const PLACES = [
   { name: 'The North Pole', icon: '🎅', indoor: true, sky: ['#0d1b3e', '#283593'], ground: '#f5f9ff', path: '#e3f2fd',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '⛷️'], props: ['🎁', '🎁', '🍪', '🥛'],
     deco: [[0.06, 0.85, '🎄', 44], [0.94, 0.86, '⛄', 40], [0.55, 0.97, '🎁', 20]] },
+  { name: 'Dino Land', icon: '🦕', sky: ['#ffcc80', '#fff8e1'], ground: '#7cb342', path: '#a1887f',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🦴', '🥚', '🔍', '🍖'],
+    deco: [[0.06, 0.85, '🌿', 40], [0.94, 0.86, '🥚', 30], [0.55, 0.97, '🦴', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -153,6 +156,18 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'Dino Land') {
+    const now = performance.now() / 1000;
+    ctx.fillStyle = '#6d4c41'; ctx.beginPath();                                      // a volcano far away
+    ctx.moveTo(W * 0.62, hz); ctx.lineTo(W * 0.74, hz - hz * 0.5); ctx.lineTo(W * 0.8, hz - hz * 0.5); ctx.lineTo(W * 0.92, hz); ctx.fill();
+    ctx.fillStyle = 'rgba(120,110,110,0.45)';
+    for (let i = 0; i < 3; i++) { const k = ((lowPower ? 0 : now * 0.2) + i / 3) % 1; ctx.beginPath(); ctx.arc(W * 0.77 + Math.sin(k * 5) * 10, hz - hz * 0.5 - k * hz * 0.35, 8 + k * 14, 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 6; i++) emoji('🌴', (i + 0.3) * W / 6, hz - 20, Math.min(50, hz * 0.4));   // prehistoric trees
+    const s = Math.min(70, hz * 0.55), walk = lowPower ? 0 : now;                    // dinosaurs strolling in the back
+    emoji('🦕', ((walk * 25) % (W + 200)) - 100, hz - s * 0.4, s, true);
+    emoji('🦖', W - (((walk * 35) + W * 0.5) % (W + 200)) + 100, hz - s * 0.35, s * 0.8);
+    if (!lowPower) emoji('🦅', ((now * 60) % (W + 100)) - 50, hz * 0.25 + Math.sin(now * 3) * 10, 22, true);   // a flying "pterodactyl"
+  }
   if (here.name === 'The North Pole') {
     const now = performance.now() / 1000;
     const bands = [['rgba(105,240,174,0.35)', 0], ['rgba(64,196,255,0.3)', 1.7], ['rgba(234,128,252,0.25)', 3.1]];   // northern lights
@@ -840,5 +855,6 @@ const BOSSES = {
   'Pumpkin Patch': ['🦃', 'Giant Turkey', '🎩'],
   'The Aquarium': ['🐙', 'Giant Octopus', '👑'],
   'The North Pole': ['🦌', 'Giant Reindeer', '🎄'],
+  'Dino Land':    ['🦕', 'Long-Neck', '🌿'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
