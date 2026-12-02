@@ -108,6 +108,9 @@ const PLACES = [
   { name: 'Dino Land', icon: '🦕', sky: ['#ffcc80', '#fff8e1'], ground: '#7cb342', path: '#a1887f',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🦴', '🥚', '🔍', '🍖'],
     deco: [[0.06, 0.85, '🌿', 40], [0.94, 0.86, '🥚', 30], [0.55, 0.97, '🦴', 20]] },
+  { name: 'The Pyramids', icon: '🐫', sky: ['#ffb74d', '#fff8e1'], ground: '#e6c27a', path: '#d4a85a',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🗺️', '📷', '🧭', '🥤'],
+    deco: [[0.06, 0.85, '🌴', 42], [0.94, 0.86, '🏺', 32], [0.55, 0.97, '🪨', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -156,6 +159,20 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Pyramids') {
+    const now = performance.now() / 1000;
+    for (const [px, ps, c] of [[0.3, 0.75, '#d7a648'], [0.62, 0.95, '#e0b45c'], [0.85, 0.55, '#c99a3f']]) {   // three pyramids
+      const s = hz * ps, x = W * px;
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - s * 0.8, hz); ctx.lineTo(x, hz - s); ctx.lineTo(x + s * 0.8, hz); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.moveTo(x, hz - s); ctx.lineTo(x + s * 0.8, hz); ctx.lineTo(x + s * 0.15, hz); ctx.fill();   // shady side
+      ctx.strokeStyle = 'rgba(120,80,20,0.25)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let k = 1; k < 5; k++) { const y = hz - s * k / 5, half = s * 0.8 * (1 - k / 5); ctx.moveTo(x - half, y); ctx.lineTo(x + half, y); }
+      ctx.stroke();
+    }
+    const cs = Math.min(46, hz * 0.35), walk = lowPower ? 0 : now;                  // camels walking along the dunes
+    emoji('🐫', ((walk * 20) % (W + 160)) - 80, hz - cs * 0.35, cs, true);
+    emoji('🐪', ((walk * 20 + 70) % (W + 160)) - 80, hz - cs * 0.3, cs * 0.85, true);
+  }
   if (here.name === 'Dino Land') {
     const now = performance.now() / 1000;
     ctx.fillStyle = '#6d4c41'; ctx.beginPath();                                      // a volcano far away
@@ -856,5 +873,6 @@ const BOSSES = {
   'The Aquarium': ['🐙', 'Giant Octopus', '👑'],
   'The North Pole': ['🦌', 'Giant Reindeer', '🎄'],
   'Dino Land':    ['🦕', 'Long-Neck', '🌿'],
+  'The Pyramids': ['🐫', 'Big Camel', '👑'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
