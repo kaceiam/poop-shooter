@@ -1073,6 +1073,8 @@ canvas.addEventListener('pointerdown', e => {
     if (p.x > ph.x && p.x < ph.x + ph.w && p.y > ph.y && p.y < ph.y + ph.h) { takePhoto(); return; }
     const lp = powerBtn();
     if (p.x > lp.x && p.x < lp.x + lp.w && p.y > lp.y && p.y < lp.y + lp.h) { setLowPower(!lowPower); return; }
+    const eb = endBtn();
+    if (p.x > eb.x && p.x < eb.x + eb.w && p.y > eb.y && p.y < eb.y + eb.h) { endGameNow(); return; }
     setPaused(false); return;
   }
   if (state === 'duoReady') {                          // two players: tap to start the next turn (or change names)
@@ -1154,6 +1156,7 @@ addEventListener('keydown', e => {
   if (e.key === 'h' || e.key === 'H') toggleParty();
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') setPaused(!paused);
   if ((e.key === 'c' || e.key === 'C') && paused) takePhoto();
+  if ((e.key === 'q' || e.key === 'Q') && paused) { endGameNow(); return; }   // Q: end the game from the pause screen
   if (e.key === 'l' || e.key === 'L') setLowPower(!lowPower);
   const onMenu = state === 'title' || state === 'over';
   if (showNews && onMenu) { closeNews(); return; }      // any key closes the What's new note
@@ -2080,7 +2083,7 @@ function draw() {
   drawConfetti();
   drawPocket();
   if (drag) emoji(ANIMALS[current].food, drag.x, drag.y, 48);
-  for (const t of texts) {                             // floating words slide in from the edges so they stay on screen
+  for (const t of paused ? [] : texts) {               // floating words slide in from the edges so they stay on screen (hidden while paused)
     ctx.font = 'bold 22px system-ui, sans-serif'; const hw = Math.min(ctx.measureText(t.msg).width / 2, W / 2 - 8);
     ctx.globalAlpha = Math.min(1, t.life * 2); label(t.msg, Math.max(hw + 8, Math.min(W - hw - 8, t.x)), t.y, 22, t.color, true, 'center', W - 16); ctx.globalAlpha = 1;
   }
@@ -2203,7 +2206,10 @@ function draw() {
     const lp = powerBtn();                             // low-power switch
     ctx.fillStyle = lowPower ? 'rgba(105,240,174,0.9)' : 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.roundRect(lp.x, lp.y, lp.w, lp.h, 12); ctx.fill();
     label(`🔋 Low power: ${lowPower ? 'on' : 'off'} (L)`, lp.x + lp.w / 2, lp.y + lp.h / 2, 16, '#fff', true, 'center', lp.w - 12);
-    if (performance.now() < photoMsgUntil) label('Photo saved to your Downloads! 📸', W / 2, lp.y + lp.h + 22, Math.min(18, W / 22), '#69f0ae', true, 'center', W - 24);
+    const eb = endBtn();                               // finish the round now
+    ctx.fillStyle = 'rgba(239,83,80,0.9)'; ctx.beginPath(); ctx.roundRect(eb.x, eb.y, eb.w, eb.h, 12); ctx.fill();
+    label('🏁 End game (Q)', eb.x + eb.w / 2, eb.y + eb.h / 2, 16, '#fff', true, 'center', eb.w - 12);
+    if (performance.now() < photoMsgUntil) label('Photo saved to your Downloads! 📸', W / 2, eb.y + eb.h + 22, Math.min(18, W / 22), '#69f0ae', true, 'center', W - 24);
   } else if (canPause()) {
     emoji('⏸️', pauseBtn().x, pauseBtn().y, 26);
   }
@@ -2213,8 +2219,23 @@ function draw() {
 
 // ---- Photo mode: pause, then save a picture of the game to your Downloads folder ----
 let photoing = false, photoMsgUntil = 0;
-const photoBtn = () => ({ x: W / 2 - 110, y: H * 0.38 + 100, w: 220, h: 44 });
-const powerBtn = () => ({ x: W / 2 - 110, y: H * 0.38 + 152, w: 220, h: 40 });
+// The pause screen buttons: stacked on tall screens, in a row on short (sideways) ones.
+const pauseBtns = () => {
+  if (H < 450) {
+    const w = Math.min(180, (W - 48) / 3), y = H * 0.38 + 84;
+    return [{ x: W / 2 - 1.5 * w - 8, y, w, h: 40 }, { x: W / 2 - w / 2, y, w, h: 40 }, { x: W / 2 + w / 2 + 8, y, w, h: 40 }];
+  }
+  const y0 = H * 0.38 + 100;
+  return [{ x: W / 2 - 110, y: y0, w: 220, h: 44 }, { x: W / 2 - 110, y: y0 + 52, w: 220, h: 40 }, { x: W / 2 - 110, y: y0 + 100, w: 220, h: 40 }];
+};
+const photoBtn = () => pauseBtns()[0];
+const powerBtn = () => pauseBtns()[1];
+const endBtn = () => pauseBtns()[2];
+function endGameNow() {                                // pause screen: finish this round now (you keep your coins)
+  setPaused(false);
+  if (mode === 'zen') { mode = 'normal'; state = 'title'; return; }
+  state = 'play'; timeLeft = 0;
+}
 function takePhoto() {
   photoing = true;
   draw();                                              // draw the game once without the pause screen
