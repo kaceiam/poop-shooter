@@ -1318,13 +1318,15 @@ function startFree(i) {
 }
 function drawPicker() {
   ctx.fillStyle = '#16301a'; ctx.fillRect(0, 0, W, H);
-  label('🗺️ Free play: pick a place', W / 2, 40, Math.min(28, W / 14), '#a5d6a7', true, 'center', W - 110);   // leave room for the speaker
-  label('60 seconds · coins at half rate · medals at 15 🥉 30 🥈 50 🥇', W / 2, 72, Math.min(15, W / 26), '#fff', true, 'center', W - 24);
-  const cols = Math.max(3, Math.min(9, Math.floor((W - 24) / (H < 450 ? 72 : 110)))), rows = Math.ceil(PLACES.length / cols);   // more per row on short screens
-  const cw = Math.min(120, (W - 24) / cols), ch = Math.min(96, (H - 150) / rows), x0 = W / 2 - (cols * cw) / 2;
+  const short = H < 450;                               // sideways phones: smaller header, more places per row
+  label('🗺️ Free play: pick a place', W / 2, short ? 22 : 40, Math.min(short ? 22 : 28, W / 14), '#a5d6a7', true, 'center', W - 130);   // leave room for the speaker
+  label('60 seconds · coins at half rate · medals at 15 🥉 30 🥈 50 🥇', W / 2, short ? 44 : 72, Math.min(short ? 12 : 15, W / 26), '#fff', true, 'center', W - 24);
+  const top = short ? 54 : 96, avail = H - top - (short ? 24 : 54);
+  const cols = Math.max(3, Math.min(10, Math.floor((W - 24) / (short ? 62 : W < 600 ? 84 : 110)))), rows = Math.ceil(PLACES.length / cols);
+  const cw = Math.min(120, (W - 24) / cols), ch = Math.min(96, avail / rows), x0 = W / 2 - (cols * cw) / 2;
   pickerCells = [];
   PLACES.forEach((pl, i) => {
-    const x = x0 + (i % cols) * cw, y = 96 + Math.floor(i / cols) * ch, open = placeReached(i);
+    const x = x0 + (i % cols) * cw, y = top + Math.floor(i / cols) * ch, open = placeReached(i);
     pickerCells.push({ i, x, y, w: cw, h: ch, open });
     ctx.globalAlpha = open ? 1 : 0.4;
     ctx.fillStyle = open ? 'rgba(165,214,167,0.18)' : 'rgba(255,255,255,0.06)';
@@ -1335,7 +1337,7 @@ function drawPicker() {
     label(pl.name.replace('The ', ''), x + cw / 2, y + ch * 0.78, Math.min(14, ch * 0.17), '#fff', true, 'center', cw - 10);
     ctx.globalAlpha = 1;
   });
-  label('Places unlock when you reach them in a normal game · tap anywhere else to go back', W / 2, H - 24, Math.min(13, W / 34), '#ff7ad9', true, 'center', W - 16);
+  label('Places unlock when you reach them in a normal game · tap anywhere else to go back', W / 2, H - (H < 450 ? 12 : 24), Math.min(13, W / 34), '#ff7ad9', true, 'center', W - 16);
 }
 
 // After a normal game you can keep going from the first level of the place you reached (like a checkpoint),
