@@ -725,6 +725,7 @@ const ACHIEVEMENTS = [
   { id: 'clouds', icon: '☁️', name: 'Head in the clouds', how: 'Reach Cloud Kingdom' },
   { id: 'camp', icon: '🏕️', name: 'Happy camper', how: 'Reach the campsite' },
   { id: 'train', icon: '🚉', name: 'All aboard', how: 'Reach the train station' },
+  { id: 'west', icon: '🤠', name: 'Yee-haw', how: 'Reach Wild West Town' },
   { id: 'target30', icon: '🎯', name: 'Sharpshooter', how: 'Score 30 in Target practice' },
   { id: 'strike',   icon: '🎳', name: 'Bowling strike', how: 'Splat 3 people with one hedgehog roll' },
   { id: 'swarm',    icon: '🐝', name: 'Buzz off', how: 'All 3 bees in a swarm hit someone' },
@@ -1378,7 +1379,7 @@ function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
   powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
   reactTimer = 5;
-  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train' }[place().name];
+  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west' }[place().name];
   if (placeId) unlock(placeId);
   if (mode === 'normal') dailyEvent('level', level);   // free play can't skip ahead for the challenge
   people = []; poops = []; splats = []; texts = [];
@@ -1733,16 +1734,16 @@ function drawShop() {
 }
 // ---- How to play: 6 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01l';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01m';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🤠', 'Wild West Town', 'Saloon, tumbleweeds and a Rodeo Rider'],
+  ['🦩', 'Flamingo', 'New in the shop: pink poop spreads!'],
   ['▶️', 'Keep going', 'Game over? Carry on from the place you reached (K)'],
   ['⚖️', 'Fairer levels', 'After level 6 the goal stays at 30'],
   ['🚉', 'Train Station', 'All aboard! Boss: Captain Conductor'],
   ['🏕️', 'The Campsite', 'Campfire, fireflies and a Forest Troll'],
   ['🐡', 'Pufferfish', 'New in the shop: poop puffs up huge'],
   ['☁️', 'Cloud Kingdom', 'Every poop bounces on the clouds!'],
-  ['🏛️', 'The Museum', 'Paintings, statues and a Living Statue boss'],
-  ['🌸', 'Blossom Garden', 'Watch the wind, it blows your poops!'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}

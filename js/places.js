@@ -87,6 +87,9 @@ const PLACES = [
   { name: 'The Train Station', icon: '🚉', sky: ['#90a4ae', '#eceff1'], ground: '#9e9e9e', path: '#ffeb3b',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🧳', '🧳', '🎫', '☕'],
     deco: [[0.06, 0.85, '🪧', 34], [0.94, 0.86, '🧳', 30], [0.55, 0.96, '🎫', 18]] },
+  { name: 'Wild West Town', icon: '🤠', sky: ['#ff8a65', '#ffe0b2'], ground: '#d7a86e', path: '#bc8f5a',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🌵', '🐴', '💰', '🥤'],
+    deco: [[0.06, 0.85, '🌵', 42], [0.94, 0.86, '🌵', 36], [0.55, 0.96, '🪨', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -134,6 +137,26 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'Wild West Town') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    const shops = [['SALOON', '#8d6e63'], ['BANK', '#a1887f'], ['SHERIFF', '#795548'], ['STORE', '#8d6e63']];
+    const n = W < 600 ? 2 : 4, sw = W / n;
+    for (let i = 0; i < n; i++) {                                                     // wooden buildings with signs
+      const [name, c] = shops[i], x = i * sw + sw * 0.1, w = sw * 0.8, h = hz * (0.55 + (i % 2) * 0.12);
+      ctx.fillStyle = c; ctx.fillRect(x, hz - h, w, h);
+      ctx.fillStyle = '#5d4037'; ctx.fillRect(x, hz - h, w, 6);
+      ctx.fillStyle = '#fff3e0'; ctx.fillRect(x + w * 0.15, hz - h + 12, w * 0.7, 18);
+      label(name, x + w / 2, hz - h + 21, Math.min(13, w / 8), '#5d4037', false);
+      ctx.fillStyle = '#3e2723'; ctx.fillRect(x + w * 0.4, hz - h * 0.45, w * 0.2, h * 0.45);   // swinging doors
+      ctx.fillStyle = 'rgba(255,224,130,0.8)'; ctx.fillRect(x + w * 0.1, hz - h * 0.6, w * 0.2, h * 0.18); ctx.fillRect(x + w * 0.7, hz - h * 0.6, w * 0.2, h * 0.18);
+    }
+    if (!lowPower) {                                                                  // a tumbleweed rolling across
+      const tx = ((now * 90) % (W + 200)) - 100, ty = hz + (top - hz) * 0.35 - Math.abs(Math.sin(now * 4)) * 14, r = 14;
+      ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k < 6; k++) { const a = now * 5 + k; ctx.moveTo(tx + Math.cos(a) * r, ty + Math.sin(a) * r); ctx.lineTo(tx - Math.cos(a + 1.3) * r, ty - Math.sin(a + 1.3) * r); }
+      ctx.stroke(); ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
   if (here.name === 'The Train Station') {
     const now = performance.now() / 1000;
     ctx.fillStyle = '#795548'; ctx.fillRect(0, hz * 0.25, W, 10);                     // station roof beam
@@ -696,5 +719,6 @@ const BOSSES = {
   'Cloud Kingdom': ['🧞', 'Cloud Genie', '✨'],
   'The Campsite': ['🧌', 'Forest Troll', '🍄'],
   'The Train Station': ['🧑‍✈️', 'Captain Conductor', '🎩'],
+  'Wild West Town': ['🏇', 'Rodeo Rider', '🤠'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
