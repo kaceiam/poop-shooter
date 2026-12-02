@@ -641,6 +641,7 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
 let clouds = [], storms = [], slowmoTime = 0;
 let wind = 0, windTimer = 0;                            // Blossom Garden: a breeze pushes poops sideways
 let shake = 0;                                          // T-Rex stomp: the screen shakes for a moment
+let lastEarned = 0, shuffleTimer = 10;                  // coins from the last game; animal-shuffle days
 // Whale storms rain little poops around the spot for a few seconds (the drops don't make new storms).
 function updateStorms(dt) {
   for (const s of storms) {
@@ -894,6 +895,8 @@ const SURPRISES = {
   golden:    ['🌟', 'Lots of golden people!'],
   bouncy:    ['🦆', 'Every poop bounces!'],
   hats:      ['🎩', 'Silly hats for everyone!'],
+  shuffle:   ['🔀', 'Animal shuffle! A new animal every 10 seconds'],
+  coins2:    ['🪙', 'Double coins!'],
 };
 let surprise = (() => {
   let h = 7; for (const ch of todayKey + 'surprise') h = (h * 33 + ch.charCodeAt(0)) >>> 0;
@@ -1356,7 +1359,7 @@ function finishTutorial() {
 }
 function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
-  powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; slowmoTime = 0; wind = 0; windTimer = 0;
+  powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
   reactTimer = 5;
   const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp' }[place().name];
   if (placeId) unlock(placeId);
@@ -1440,6 +1443,11 @@ function update(dt) {
   if (place().windy) {                                 // the wind changes every 6 seconds
     if ((windTimer -= dt) <= 0) { wind = (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 50); windTimer = 6; }
   } else wind = 0;
+  if (surprise === 'shuffle' && !tut && (shuffleTimer -= dt) <= 0) {   // animal-shuffle day: a new animal every 10 seconds
+    shuffleTimer = 10;
+    const mine = ANIMALS.filter((x, i) => isOwned(x) && i !== current);
+    if (mine.length) { const pick = mine[Math.floor(Math.random() * mine.length)]; selectAnimal(ANIMALS.indexOf(pick)); addText(W / 2, horizon() + 60, `🔀 Now you're the ${pick.emoji} ${pick.name}!`, '#9ff', 2); }
+  }
   if (tut) {
     if (tut <= 2 && ANIMALS[current].ammo === 0 && poops.length === 0) tut = 3;
     if (tut >= 4) { tutTimer -= dt; if (tutTimer <= 0) { if (tut < 6) { tut++; tutTimer = 4.5; } else finishTutorial(); } }
@@ -1453,7 +1461,8 @@ function update(dt) {
       if (duo.turn === 1) { duo.turn = 2; state = 'duoReady'; sfx('level'); } else { newBest = false; sfx('level'); unlock('duo'); }
       return;
     }
-    const earned = mode === 'free' ? Math.floor(score / 2) : score;   // free play earns coins at half rate
+    const earned = (mode === 'free' ? Math.floor(score / 2) : score) * (surprise === 'coins2' ? 2 : 1);   // free play: half rate; double-coins day: x2
+    lastEarned = earned;
     coins += earned; saveShop();                       // points become coins for the shop
     life.coins += earned; saveLife();
     if (mode === 'free') { newBest = false; freeEnd(); sfx(newMedal ? 'level' : 'end'); unlock('free'); return; }   // free play doesn't change your bests
@@ -2061,11 +2070,11 @@ function draw() {
       const winner = two ? (s1 > s2 ? `${pName(1).toUpperCase()} WINS! 🏆` : s2 > s1 ? `${pName(2).toUpperCase()} WINS! 🏆` : "IT'S A TIE! 🤝") : '';
       label(two ? winner : rush ? 'BOSS RUSH OVER!' : mode === 'survive' ? 'TOO MANY GOT AWAY!' : "TIME'S UP!", W / 2, y, ss, '#ffe14d', true, 'center', W - 24);
       const said = two ? `👤 ${pName(1)}: ${s1} points   ·   👤 ${pName(2)}: ${s2} points`
-        : rush ? `You beat ${rushBeaten} giant boss${rushBeaten === 1 ? '' : 'es'}! (+${score} 🪙)`
-        : mode === 'free' ? `Free play at ${place().name}: ${score} points (+${Math.floor(score / 2)} 🪙)`
-        : mode === 'target' ? `Target practice: ${score} points (+${score} 🪙) · ${targetOops} oops`
-        : mode === 'survive' ? `Survival: you reached wave ${level} with ${score} points (+${score} 🪙)`
-        : `You made it to Level ${level} and pooped on people for ${score} points (+${score} 🪙)`;
+        : rush ? `You beat ${rushBeaten} giant boss${rushBeaten === 1 ? '' : 'es'}! (+${lastEarned} 🪙)`
+        : mode === 'free' ? `Free play at ${place().name}: ${score} points (+${lastEarned} 🪙)`
+        : mode === 'target' ? `Target practice: ${score} points (+${lastEarned} 🪙) · ${targetOops} oops`
+        : mode === 'survive' ? `Survival: you reached wave ${level} with ${score} points (+${lastEarned} 🪙)`
+        : `You made it to Level ${level} and pooped on people for ${score} points (+${lastEarned} 🪙)`;
       y = para(said, W / 2, y + ss * 1.2, ts, '#fff', W - 32);
       if (two) {
         label('Want a rematch?', W / 2, y + ts * 0.4, ts, '#fff');
