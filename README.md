@@ -48,7 +48,7 @@ Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press
 | 19-20 | 🏔️ The Mountain | poops roll downhill | ☃️ Giant Snowman |
 | 21-22 | 🌃 The City | rain, lots of umbrellas | 🕺 Disco King |
 | 23-24 | 🌴 The Jungle | | 🐊 Croc Boss |
-| 25-26 | 🏜️ The Desert | | 🦂 Giant Scorpion |
+| 25-26 | 🏜️ The Desert | pyramids and camels | 🦂 Giant Scorpion |
 | 27-28 | 🏴‍☠️ The Harbor | | 🦑 The Kraken |
 | 29-30 | 🍭 Candy Town | | 🧁 Cupcake Giant |
 | 31-32 | 👻 The Haunted House | | 👻 Big Boo |
@@ -69,7 +69,7 @@ Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press
 | 61-62 | 🐠 The Aquarium | | 🐙 Giant Octopus |
 | 63-64 | 🎅 The North Pole | northern lights | 🦌 Giant Reindeer |
 | 65-66 | 🦕 Dino Land | dinosaurs in the back | 🦕 Long-Neck |
-| 67-68 | 🐫 The Pyramids | | 🐫 Big Camel |
+| 67-68 | 🍄 Mushroom Forest | glowing spores | 🐛 Giant Caterpillar |
 
 After the last place it goes around again. Out of time? Tap ▶ Keep going to carry on from the place you reached.
 
