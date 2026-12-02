@@ -1732,7 +1732,7 @@ function drawShop() {
   label(shopTab === 'animals' ? 'Tap an animal to buy it · tap anywhere else to go back' : 'Tap a hat to buy or wear it · tap anywhere else to go back',
     W / 2, H - (H < 500 ? 14 : 26), Math.min(15, W / 26), '#ff7ad9', true, 'center', W - 16);
 }
-// ---- How to play: 6 pages, tap to go to the next one ----
+// ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
 const VERSION = '2026-12-01m';                         // change this after each update so the note shows again
 const NEWS = [
@@ -1799,7 +1799,7 @@ function drawSpin() {
   label(spin && spin.done ? 'Tap to close' : 'One free spin every day', W / 2, cy + r + 60, Math.min(16, W / 24), '#ff7ad9');
 }
 
-let helpPage = 0;                                      // 0 = closed, 1-6 = which page
+let helpPage = 0;                                      // 0 = closed, 1+ = which page
 const animalRow = a => [a.emoji, `${a.name} · eats ${a.foodName}` + (a.price ? ` · 🪙 ${a.price}` : ''), (ABOUT[a.name] || a.shopText) + ` · ${a.maxAmmo} poops`];
 const placeRow = (pl, i) => [pl.icon, pl.name, `Levels ${i * 2 + 1}-${i * 2 + 2}`];
 const HELP_PAGES = [
@@ -1822,9 +1822,12 @@ const HELP_PAGES = [
       ['📅', 'Daily challenge', 'A new one every day, worth 30 coins'],
       ['⭐', 'Star animal', 'One of your animals gets a ⭐ each day: +1 per splat'],
     ] },
-  { title: '🗺️ The places', rows: () => PLACES.slice(0, 10).map(placeRow) },
-  { title: '🗺️ More places', rows: () => PLACES.slice(10).map((pl, i) => placeRow(pl, i + 10))
-      .concat([['🔁', 'And around again!', 'Reach each goal before time runs out']]) },
+  // The places, 10 per page (more pages appear by themselves as places are added)
+  ...Array.from({ length: Math.ceil(PLACES.length / 10) }, (_, k) => ({
+    title: k ? '🗺️ More places' : '🗺️ The places',
+    rows: () => PLACES.slice(k * 10, k * 10 + 10).map((pl, i) => placeRow(pl, k * 10 + i))
+      .concat(k === Math.ceil(PLACES.length / 10) - 1 ? [['🔁', 'And around again!', 'Use ▶ Keep going to carry on from a place']] : []),
+  })),
 ];
 function drawHelp() {
   const page = HELP_PAGES[helpPage - 1];
