@@ -99,6 +99,9 @@ const PLACES = [
   { name: 'Pumpkin Patch', icon: '🎃', sky: ['#ffb74d', '#fff3e0'], ground: '#8d6e63', path: '#a1887f',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🎃', '🌽', '🍎', '🧺'],
     deco: [[0.06, 0.85, '🎃', 36], [0.94, 0.86, '🌽', 38], [0.55, 0.96, '🍂', 20]] },
+  { name: 'The Aquarium', icon: '🐠', indoor: true, sky: ['#01579b', '#0277bd'], ground: '#455a64', path: '#546e7a',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['📷', '🎈', '🧸', '🍿'],
+    deco: [[0.06, 0.85, '🪸', 34], [0.94, 0.86, '🪸', 32], [0.55, 0.97, '🐚', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -113,14 +116,14 @@ function drawSeason(here, hz, top) {
   const now = performance.now() / 1000;
   if (season === 'fall') {
     emoji('🎃', 0.36 * W, hz + 0.93 * (top - hz), 34); emoji('🎃', 0.8 * W, hz + 0.97 * (top - hz), 28);
-    if (here.underwater || here.name === 'The Moon' || here.name === 'The Space Station' || here.name === 'The Museum' || here.name === 'Cloud Kingdom') return;
+    if (here.underwater || here.indoor && here.name !== 'The Haunted House') return;   // no falling leaves indoors
     for (let i = 0; i < 6; i++) {                                                   // falling leaves
       const x = ((i * 173) % W) + Math.sin(now + i) * 30, y = (now * (30 + i * 6) + i * 90) % top;
       emoji('🍂', x, y, 18);
     }
   } else if (season === 'winter') {
     emoji('🎄', 0.44 * W, hz + 0.95 * (top - hz), 44);
-    if (here.underwater || here.name === 'The Moon' || here.name === 'The Mall' || here.name === 'The Space Station' || here.name === 'The Museum') return;
+    if (here.underwater || here.indoor && !['The Haunted House', 'The City', 'The Campsite', 'Cloud Kingdom'].includes(here.name)) return;   // no snow indoors (but yes at night outside)
     ctx.fillStyle = '#fff';                                                          // snow everywhere
     ctx.beginPath();                                                                 // all drawn in one go (faster)
     for (let i = 0; i < 35; i++) {
@@ -147,6 +150,26 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Aquarium') {
+    const now = performance.now() / 1000, n = W < 600 ? 2 : 3, tw = W / n;
+    for (let i = 0; i < n; i++) {                                                     // big glass fish tanks
+      const x = i * tw + 10, w = tw - 20, y = hz * 0.12, h = hz * 0.82;
+      ctx.fillStyle = '#263238'; ctx.fillRect(x - 5, y - 5, w + 10, h + 10);
+      ctx.fillStyle = '#4fc3f7'; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#ffe0b2'; ctx.fillRect(x, y + h - 10, w, 10);                    // sand
+      emoji('🪸', x + w * 0.2, y + h - 18, 22); emoji('🌿', x + w * 0.85, y + h - 20, 22);
+      const fish = ['🐠', '🐟', '🐡', '🦈', '🐢', '🦑'];
+      for (let k = 0; k < 2; k++) {
+        const sp = 0.15 + ((i + k) % 3) * 0.08, ph = (now * sp + i * 0.3 + k * 0.5) % 2, t = ph < 1 ? ph : 2 - ph;   // swim back and forth
+        const fx = x + 20 + t * (w - 40), fy = y + h * (0.3 + k * 0.3) + Math.sin(now + i + k) * 6;
+        emoji(fish[(i * 2 + k) % fish.length], fx, fy, 24, ph >= 1);
+      }
+      if (!lowPower) {                                                                // bubbles
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        for (let b = 0; b < 3; b++) { const by = y + h - ((now * 30 + b * 40 + i * 17) % h); ctx.beginPath(); ctx.arc(x + w * (0.3 + b * 0.2), by, 3, 0, Math.PI * 2); ctx.fill(); }
+      }
+    }
+  }
   if (here.name === 'Pumpkin Patch') {
     const top = pocketTop(), now = performance.now() / 1000;
     ctx.fillStyle = '#9ccc65'; ctx.beginPath(); ctx.ellipse(W * 0.7, hz + 10, W * 0.45, hz * 0.35, 0, Math.PI, 0); ctx.fill();   // a green hill
@@ -792,5 +815,6 @@ const BOSSES = {
   'The Playground': ['🧸', 'Giant Teddy', '🎀'],
   'The Water Park': ['🐋', 'Big Splash', '🕶️'],
   'Pumpkin Patch': ['🦃', 'Giant Turkey', '🎩'],
+  'The Aquarium': ['🐙', 'Giant Octopus', '👑'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
