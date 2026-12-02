@@ -84,6 +84,9 @@ const PLACES = [
   { name: 'The Campsite', icon: '🏕️', indoor: true, sky: ['#0d1b2a', '#1b3a4b'], ground: '#33691e', path: '#6d4c41',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🔦', '🍢', '🎒', '🪵'],
     deco: [[0.08, 0.85, '🌲', 44], [0.92, 0.86, '🌲', 40], [0.6, 0.96, '🍄', 20]] },
+  { name: 'The Train Station', icon: '🚉', sky: ['#90a4ae', '#eceff1'], ground: '#9e9e9e', path: '#ffeb3b',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🧳', '🧳', '🎫', '☕'],
+    deco: [[0.06, 0.85, '🪧', 34], [0.94, 0.86, '🧳', 30], [0.55, 0.96, '🎫', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -131,6 +134,27 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Train Station') {
+    const now = performance.now() / 1000;
+    ctx.fillStyle = '#795548'; ctx.fillRect(0, hz * 0.25, W, 10);                     // station roof beam
+    for (let x = 30; x < W; x += 160) { ctx.fillStyle = '#5d4037'; ctx.fillRect(x, hz * 0.25, 10, hz * 0.75); }   // pillars
+    const cx = W * 0.7;
+    if (W >= 600) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, hz * 0.38, Math.min(20, hz * 0.12), 0, Math.PI * 2); ctx.fill();   // the big clock
+    ctx.strokeStyle = '#263238'; ctx.lineWidth = 2; ctx.stroke();
+    const cr = Math.min(20, hz * 0.12), m = new Date();
+    ctx.beginPath(); ctx.moveTo(cx, hz * 0.38); ctx.lineTo(cx + Math.sin(m.getHours() / 6 * Math.PI) * cr * 0.5, hz * 0.38 - Math.cos(m.getHours() / 6 * Math.PI) * cr * 0.5);
+    ctx.moveTo(cx, hz * 0.38); ctx.lineTo(cx + Math.sin(m.getMinutes() / 30 * Math.PI) * cr * 0.8, hz * 0.38 - Math.cos(m.getMinutes() / 30 * Math.PI) * cr * 0.8); ctx.stroke(); }   // (no room on phones)
+    const ty = hz - 6;                                                                // the rails
+    ctx.fillStyle = '#5d4037'; for (let x = 0; x < W; x += 24) ctx.fillRect(x, ty - 2, 12, 8);
+    ctx.fillStyle = '#b0bec5'; ctx.fillRect(0, ty - 2, W, 2); ctx.fillRect(0, ty + 4, W, 2);
+    const cyc = now % 9;                                                              // a train whooshes by every 9 seconds
+    if (!lowPower && cyc < 2.5) {
+      const tx = W + 100 - (cyc / 2.5) * (W + 900), s = Math.min(54, hz * 0.4);
+      emoji('🚂', tx, ty - s * 0.4, s);
+      for (let k = 1; k <= 5; k++) emoji('🚃', tx + k * s * 0.95, ty - s * 0.4, s);
+    }
+    ctx.fillStyle = '#ffeb3b'; ctx.fillRect(0, hz + 8, W, 5);                         // "mind the gap" line
+  }
   if (here.name === 'The Campsite') {
     const top = pocketTop(), now = performance.now() / 1000;
     ctx.fillStyle = '#fff';                                                          // stars
@@ -671,5 +695,6 @@ const BOSSES = {
   'The Museum':   ['🗿', 'Living Statue', '🎩'],
   'Cloud Kingdom': ['🧞', 'Cloud Genie', '✨'],
   'The Campsite': ['🧌', 'Forest Troll', '🍄'],
+  'The Train Station': ['🧑‍✈️', 'Captain Conductor', '🎩'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
