@@ -1223,6 +1223,12 @@ function startGame() {
   if (!Array.isArray(life.days)) life.days = [];
   if (!life.days.includes(todayKey)) { life.days.push(todayKey); if (life.days.length > 400) life.days.shift(); }   // played today!
   if (streaks().current >= 3) unlock('streak3');
+  let streakBonus = 0;                                 // first game of the day: 5 coins for every day in a row you've played (up to 50)
+  if (life.lastBonusDay !== todayKey) {
+    life.lastBonusDay = todayKey;
+    streakBonus = Math.min(50, 5 * streaks().current);
+    coins += streakBonus; life.coins += streakBonus; saveShop();
+  }
   saveLife();
   mode = 'normal';
   score = 0; level = 1;
@@ -1232,6 +1238,7 @@ function startGame() {
   try { seen = localStorage.getItem('poopTutorialDone'); } catch (e) {}
   tut = seen === '2' ? 0 : seen === '1' ? 5 : 1;       // new players get it all; old players just see the new tips
   tutTimer = 4.5;
+  if (streakBonus) { const m = `🔥 ${streaks().current}-day streak! +${streakBonus} coins`; if (toast) addText(W / 2, horizon() + 30, m, '#ffab40', 3); else toast = { msg: m, time: 3.5 }; }
   if (!tut) {                                          // today's extras (after startLevel, which clears old texts)
     if (SURPRISES[surprise]) addText(W / 2, horizon() + (pocketTop() - horizon()) * 0.3, `🎁 Today's surprise: ${SURPRISES[surprise][1]}`, '#ffe14d', 3);
     const s = starAnimal(); if (s) addText(W / 2, horizon() + (pocketTop() - horizon()) * 0.3 + 30, `⭐ Star animal today: ${s.emoji} ${s.name} (+1 per splat)`, '#fff59d', 3);
@@ -1802,8 +1809,9 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01s';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01t';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🔥', 'Streak bonus', 'Play every day: up to 50 coins a day'],
   ['📖', 'Boss book', 'Collect all 31 bosses (Stats, page 3)'],
   ['🐠', 'The Aquarium', 'Fish tanks and a Giant Octopus'],
   ['🐍', 'Snake', 'New in the shop: poop slithers after people'],
@@ -1811,7 +1819,6 @@ const NEWS = [
   ['🏊', 'The Water Park', 'Poops in the pool make big splashes!'],
   ['🤠', 'Wild West Town', 'Saloon, tumbleweeds and a Rodeo Rider'],
   ['🦩', 'Flamingo', 'New in the shop: pink poop spreads!'],
-  ['▶️', 'Keep going', 'Game over? Carry on from the place you reached (K)'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}
