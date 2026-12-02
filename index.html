@@ -207,7 +207,13 @@ const ANIMAL_HATS = [
   { id: 'star',   emoji: '⭐', name: 'star',     price: 40 },
   { id: 'rainbow', emoji: '🌈', name: 'rainbow', price: 50 },
   { id: 'fire',   emoji: '🔥', name: 'fire hat', price: 60 },
+  { id: 'shades', emoji: '🕶️', name: 'cool shades', price: 30 },
+  { id: 'phones', emoji: '🎧', name: 'headphones', price: 40 },
+  { id: 'donut',  emoji: '🍩', name: 'donut',    price: 45 },
+  { id: 'octo',   emoji: '🐙', name: 'octopus hat', price: 70 },
+  { id: 'planet', emoji: '🪐', name: 'planet',   price: 80 },
   { id: 'crown',  emoji: '👑', name: 'crown',    price: 100 },
+  { id: 'gem',    emoji: '💎', name: 'diamond',  price: 150 },
 ];
 let shopTab = 'animals', shopTabs = [], shopCells = [], hatsOwned = new Set(), hatOn = '';
 try {
@@ -1809,15 +1815,15 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01t';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01u';                         // change this after each update so the note shows again
 const NEWS = [
   ['🔥', 'Streak bonus', 'Play every day: up to 50 coins a day'],
+  ['🕶️', '6 new hats', 'Shades, headphones, a donut, a diamond...'],
   ['📖', 'Boss book', 'Collect all 31 bosses (Stats, page 3)'],
   ['🐠', 'The Aquarium', 'Fish tanks and a Giant Octopus'],
   ['🐍', 'Snake', 'New in the shop: poop slithers after people'],
   ['🎃', 'Pumpkin Patch', 'Scarecrow, a red barn and a Giant Turkey'],
   ['🏊', 'The Water Park', 'Poops in the pool make big splashes!'],
-  ['🤠', 'Wild West Town', 'Saloon, tumbleweeds and a Rodeo Rider'],
   ['🦩', 'Flamingo', 'New in the shop: pink poop spreads!'],
 ];
 let showNews = false;
