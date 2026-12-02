@@ -85,6 +85,8 @@ const ANIMALS = [
     price: 850, shopText: 'Eagle eye: dives at the best person on screen' },
   { name: 'Ladybug',  emoji: '🐞', food: '🌼', foodName: 'daisies', maxAmmo: 3, perFood: 1, splat: 26, speed: 1.2, lucky: true,
     price: 900, shopText: 'Lucky poop: 1 in 3 splats gets a +5 bonus' },
+  { name: 'Snake',    emoji: '🐍', food: '🥚', foodName: 'eggs', maxAmmo: 2, perFood: 1, splat: 28, speed: 1.1, slither: true,
+    price: 950, shopText: 'Poop slithers after the nearest person' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -269,6 +271,7 @@ const REACTIONS = {
   Flamingo: ['curious', ['So pink! 🦩', 'Is it standing on one leg?']],
   Eagle:    ['scared',  ['An EAGLE! 🦅', 'Duck and cover!']],
   Ladybug:  ['curious', ['A ladybug! 🐞', 'Make a wish!']],
+  Snake:    ['scared',  ['SNAKE! 🐍', 'Sssscary!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -489,6 +492,10 @@ function land(p) {
   splats.push({ x: p.tx, y: p.ty, size: p.size, life: place().hot ? 1.5 : 4, hot: !!place().hot, magic: !!ANIMALS[p.animal].homing, ice: !!ANIMALS[p.animal].freeze });
   if (place().snowy) Object.assign(splats[splats.length - 1], { vx: 140, got: new Set() });   // on the mountain, poop rolls downhill
   if (place().icy && !p.drop) Object.assign(splats[splats.length - 1], { vx: (p.tx >= p.sx ? 1 : -1) * 240, got: new Set(), slide: true });   // ice rink: poop slides along
+  if (ANIMALS[p.animal].slither && !p.mini) {          // snake: the poop slithers after the nearest person
+    const near = people.filter(q => !q.hit && !q.boss).sort((a, b) => Math.hypot(a.x - p.tx, a.y - p.ty) - Math.hypot(b.x - p.tx, b.y - p.ty))[0];
+    if (near) Object.assign(splats[splats.length - 1], { vx: (near.x >= p.tx ? 1 : -1) * 320, got: new Set(), slide: true, snake: near });
+  }
   if (ANIMALS[p.animal].roll && !p.mini) {           // hedgehog: the poop rolls across the ground like a bowling ball
     Object.assign(splats[splats.length - 1], { vx: p.tx < W / 2 ? 380 : -380, got: new Set(), roll: true, hits: 0 });
     addText(p.tx, p.ty - 60, 'Rolling! 🦔', '#ffcc80');
@@ -564,6 +571,10 @@ function chainPoop(p) {
 
 // On the mountain a splat rolls downhill for a moment and splats anyone it bumps into.
 function rollSplat(s, dt) {
+  if (s.snake) {                                       // snake poop steers toward its person
+    if (s.snake.hit) s.snake = s.got.size ? null : people.filter(q => !q.hit && !q.boss && Math.abs(q.x - s.x) < 300).sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0] || null;
+    if (s.snake) { const ty = s.snake.y - 31 * s.snake.scale; s.y += Math.max(-80 * dt, Math.min(80 * dt, ty - s.y)); s.vx = (s.snake.x >= s.x ? 1 : -1) * Math.max(150, Math.abs(s.vx)); }
+  }
   s.x += s.vx * dt;
   s.vx *= Math.pow(s.roll || s.slide ? 0.5 : 0.25, dt);   // slows down quickly (hedgehog and ice-rink poop go further)
   if (s.x > W - 10 || s.x < 10) s.vx = 0;
@@ -2008,6 +2019,7 @@ function draw() {
     ctx.beginPath(); ctx.ellipse(s.x, s.y, s.size * 0.6, s.size * 0.25, 0, 0, Math.PI * 2); ctx.fill();
     emoji('💩', s.x, s.y - s.size * 0.15, s.size * 0.6);
     if (s.hot) emoji('♨️', s.x, s.y - s.size * 0.6 - (1.5 - s.life) * 20, s.size * 0.5);   // volcano: the poop sizzles away
+    if (s.snake) emoji('🐍', s.x - Math.sign(s.vx) * s.size * 0.7, s.y, s.size * 0.8, s.vx > 0);   // the snake pushing its poop
     ctx.globalAlpha = 1;
   }
   for (const p of people) {
