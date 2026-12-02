@@ -180,6 +180,7 @@ function sfx(kind, animal) {
   if (kind === 'boing')  { tone('sine', 250, 700, 0.15, 0.25); tone('sine', 700, 350, 0.15, 0.15, 0.15); }
   if (kind === 'dodge')  { noise(0.15, 3000, 0.2); tone('sine', 500, 1200, 0.12, 0.08); }
   if (kind === 'switch') tone('sine', 600, 900, 0.08, 0.15);
+  if (kind === 'note') { tone('triangle', animal, animal * 1.002, 0.25, 0.045); return; }   // background music (animal = the note's pitch)
   if (kind === 'level')  [523, 659, 784, 1046].forEach((f, i) => tone('square', f, f * 1.01, 0.16, 0.07, i * 0.16));
   if (kind === 'end')    [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f * 0.98, 0.25, 0.15, i * 0.22));
 }
@@ -303,6 +304,18 @@ function selectAnimal(i) {
 }
 const muteBtn = () => ({ x: W - 44, y: 30 });
 
+// ---- Background music (optional, off at first): a little tune made with code ----
+let music = false, musicTimer = 0, musicStep = 0;
+try { music = localStorage.getItem('poopMusic') === '1'; } catch (e) {}
+const TUNE = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 988, 784, 659, 0];   // 0 = a rest
+function updateMusic(dt) {
+  if (!music || paused || (state !== 'play' && state !== 'banner')) return;
+  if ((musicTimer -= dt) > 0) return;
+  musicTimer = 0.3;
+  const f = TUNE[musicStep++ % TUNE.length];
+  if (f) sfx('note', f);
+}
+function setMusic(v) { music = v; try { localStorage.setItem('poopMusic', v ? '1' : '0'); } catch (e) {} }
 // ---- Party mode (looks only): silly hats on people and confetti on big moments ----
 // A menu (shop, help, achievements, what's new) covers the screen: hide the party button so it can't get in the way.
 const menuOpen = () => (state === 'title' || state === 'over') && (showShop || showTrophies || helpPage || showNews || showStats || showPicker || (showSpin && state === 'title'));
@@ -1135,6 +1148,8 @@ canvas.addEventListener('pointerdown', e => {
     if (p.x > lp.x && p.x < lp.x + lp.w && p.y > lp.y && p.y < lp.y + lp.h) { setLowPower(!lowPower); return; }
     const eb = endBtn();
     if (p.x > eb.x && p.x < eb.x + eb.w && p.y > eb.y && p.y < eb.y + eb.h) { endGameNow(); return; }
+    const mu = musicBtn();
+    if (p.x > mu.x && p.x < mu.x + mu.w && p.y > mu.y && p.y < mu.y + mu.h) { setMusic(!music); return; }
     setPaused(false); return;
   }
   if (state === 'duoReady') {                          // two players: tap to start the next turn (or change names)
@@ -1216,6 +1231,7 @@ addEventListener('keydown', e => {
   if (e.key === 'h' || e.key === 'H') toggleParty();
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') setPaused(!paused);
   if ((e.key === 'c' || e.key === 'C') && paused) takePhoto();
+  if (e.key === 'n' || e.key === 'N') setMusic(!music);   // N: music on/off
   if ((e.key === 'q' || e.key === 'Q') && paused) { endGameNow(); return; }   // Q: end the game from the pause screen
   if (e.key === 'l' || e.key === 'L') setLowPower(!lowPower);
   const onMenu = state === 'title' || state === 'over';
@@ -1259,7 +1275,7 @@ function startGame() {
   try { seen = localStorage.getItem('poopTutorialDone'); } catch (e) {}
   tut = seen === '2' ? 0 : seen === '1' ? 5 : 1;       // new players get it all; old players just see the new tips
   tutTimer = 4.5;
-  if (streakBonus) { const m = `🔥 ${streaks().current}-day streak! +${streakBonus} coins`; if (toast) addText(W / 2, horizon() + 30, m, '#ffab40', 3); else toast = { msg: m, time: 3.5 }; }
+  if (streakBonus) { const n = streaks().current, m = n > 1 ? `🔥 ${n}-day streak! +${streakBonus} coins` : `🔥 First game today! +${streakBonus} coins`; if (toast) addText(W / 2, horizon() + 30, m, '#ffab40', 3); else toast = { msg: m, time: 3.5 }; }
   if (!tut) {                                          // today's extras (after startLevel, which clears old texts)
     if (SURPRISES[surprise]) addText(W / 2, horizon() + (pocketTop() - horizon()) * 0.3, `🎁 Today's surprise: ${SURPRISES[surprise][1]}`, '#ffe14d', 3);
     const s = starAnimal(); if (s) addText(W / 2, horizon() + (pocketTop() - horizon()) * 0.3 + 30, `⭐ Star animal today: ${s.emoji} ${s.name} (+1 per splat)`, '#fff59d', 3);
@@ -1556,6 +1572,7 @@ function update(dt) {
   hungryShake = Math.max(0, hungryShake - dt);
   if (toast && (toast.time -= dt) <= 0) toast = null;
   updateConfetti(dt);
+  updateMusic(dt);
   if (shake > 0) { shake = Math.max(0, shake - dt); canvas.style.transform = shake > 0 && !lowPower ? `translate(${(Math.random() - 0.5) * 10}px, ${(Math.random() - 0.5) * 10}px)` : ''; }   // stomp shake
   if (spin && !spin.done && (spin.t += dt) >= SPIN_TIME) finishSpin();   // the daily spin wheel
   for (const t of texts) { t.life -= dt; t.y -= 40 * dt; }
@@ -1831,13 +1848,13 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01x';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01y';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🎵', 'Music', 'Turn on a little tune (pause screen, or N)'],
   ['🦕', 'Dino Land', 'Dinosaurs, a volcano and the Long-Neck'],
   ['🎅', 'The North Pole', 'Northern lights and a Giant Reindeer'],
   ['🐊', 'Crocodile', 'New in the shop: SNAP! Big jaws'],
   ['🔥', 'Streak bonus', 'Play every day: up to 50 coins a day'],
-  ['🕶️', '6 new hats', 'Shades, headphones, a donut, a diamond...'],
   ['📖', 'Boss book', 'Collect all 31 bosses (Stats, page 3)'],
   ['🎃', 'Pumpkin Patch', 'Scarecrow, a red barn and a Giant Turkey'],
   ['🏊', 'The Water Park', 'Poops in the pool make big splashes!'],
@@ -2284,7 +2301,10 @@ function draw() {
     const eb = endBtn();                               // finish the round now
     ctx.fillStyle = 'rgba(239,83,80,0.9)'; ctx.beginPath(); ctx.roundRect(eb.x, eb.y, eb.w, eb.h, 12); ctx.fill();
     label('🏁 End game (Q)', eb.x + eb.w / 2, eb.y + eb.h / 2, 16, '#fff', true, 'center', eb.w - 12);
-    if (performance.now() < photoMsgUntil) label('Photo saved to your Downloads! 📸', W / 2, eb.y + eb.h + 22, Math.min(18, W / 22), '#69f0ae', true, 'center', W - 24);
+    const mu = musicBtn();                             // background music on/off
+    ctx.fillStyle = music ? 'rgba(179,157,219,0.95)' : 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.roundRect(mu.x, mu.y, mu.w, mu.h, 12); ctx.fill();
+    label(`🎵 Music: ${music ? 'on' : 'off'} (N)`, mu.x + mu.w / 2, mu.y + mu.h / 2, 16, '#fff', true, 'center', mu.w - 12);
+    if (performance.now() < photoMsgUntil) label('Photo saved to your Downloads! 📸', W / 2, mu.y + mu.h + 20, Math.min(18, W / 22), '#69f0ae', true, 'center', W - 24);
   } else if (canPause()) {
     emoji('⏸️', pauseBtn().x, pauseBtn().y, 26);
   }
@@ -2296,16 +2316,17 @@ function draw() {
 let photoing = false, photoMsgUntil = 0;
 // The pause screen buttons: stacked on tall screens, in a row on short (sideways) ones.
 const pauseBtns = () => {
-  if (H < 450) {
-    const w = Math.min(180, (W - 48) / 3), y = H * 0.38 + 84;
-    return [{ x: W / 2 - 1.5 * w - 8, y, w, h: 40 }, { x: W / 2 - w / 2, y, w, h: 40 }, { x: W / 2 + w / 2 + 8, y, w, h: 40 }];
+  if (H < 450) {                                       // short screens: two rows of two
+    const w = Math.min(200, (W - 40) / 2), y = H * 0.38 + 76;
+    return [{ x: W / 2 - w - 4, y, w, h: 36 }, { x: W / 2 + 4, y, w, h: 36 }, { x: W / 2 - w - 4, y: y + 42, w, h: 36 }, { x: W / 2 + 4, y: y + 42, w, h: 36 }];
   }
-  const y0 = H * 0.38 + 100;
-  return [{ x: W / 2 - 110, y: y0, w: 220, h: 44 }, { x: W / 2 - 110, y: y0 + 52, w: 220, h: 40 }, { x: W / 2 - 110, y: y0 + 100, w: 220, h: 40 }];
+  const y0 = Math.min(H * 0.38 + 100, H - 210);
+  return [{ x: W / 2 - 110, y: y0, w: 220, h: 44 }, { x: W / 2 - 110, y: y0 + 52, w: 220, h: 40 }, { x: W / 2 - 110, y: y0 + 100, w: 220, h: 40 }, { x: W / 2 - 110, y: y0 + 148, w: 220, h: 40 }];
 };
 const photoBtn = () => pauseBtns()[0];
 const powerBtn = () => pauseBtns()[1];
 const endBtn = () => pauseBtns()[2];
+const musicBtn = () => pauseBtns()[3];
 function endGameNow() {                                // pause screen: finish this round now (you keep your coins)
   setPaused(false);
   if (mode === 'zen') { mode = 'normal'; state = 'title'; return; }

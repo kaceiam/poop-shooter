@@ -30,7 +30,7 @@ Think you can hold them off? Tap 🧟 Survival (or press V): there's no clock, b
 13. Your first game each day gives a 🔥 streak bonus: 5 coins for every day in a row you've played (up to 50).
 14. Once a day the start screen shows a 🎡 daily spin. Tap to spin the wheel and win 10 to 50 coins, or a hat 🎩 you don't have yet!
 
-Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press **M** or tap the speaker to change the volume: 🔊 loud, 🔉 quiet, 🔇 off.  Press **H** or tap 🎉 for Party mode: silly hats and confetti! Press **P** or **Esc**, or tap ⏸️, to pause. While paused, tap 📸 Save photo (or press C) to save a picture of the game to your Downloads folder, or 🏁 End game (or press Q) to finish the round now and keep your coins. On a slow phone or laptop, tap 🔋 Low power on the pause screen (or press L) to switch off weather and other extras. It turns itself on if the game runs slowly for a while. The game also pauses by itself when you switch to another tab.
+Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press **M** or tap the speaker to change the volume: 🔊 loud, 🔉 quiet, 🔇 off.  Press **H** or tap 🎉 for Party mode: silly hats and confetti! Press **P** or **Esc**, or tap ⏸️, to pause. While paused, tap 📸 Save photo (or press C) to save a picture of the game to your Downloads folder, or 🏁 End game (or press Q) to finish the round now and keep your coins. You can also switch on 🎵 Music there (or press N). On a slow phone or laptop, tap 🔋 Low power on the pause screen (or press L) to switch off weather and other extras. It turns itself on if the game runs slowly for a while. The game also pauses by itself when you switch to another tab.
 
 ## The animals
 
