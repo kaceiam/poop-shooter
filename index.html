@@ -613,6 +613,8 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
   dailyEvent('splat');
   life.splats++;
   gainXP(ANIMALS[current]);                            // the animal you're using gets closer to its next level
+  const isStar = ANIMALS[current] === starAnimal();
+  if (isStar) gainXP(ANIMALS[current]);              // the star animal of the day levels up twice as fast
   if (mode === 'zen') { zenSplats++; if (zenSplats % 20 === 0) zenNextPlace(); }   // zen: somewhere new every 20 splats
   if (mode === 'zen' && zenSplats >= 50) unlock('zen50');
   if (mode === 'survive') survivalSplat();
@@ -623,10 +625,11 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
   person.speed = 320; person.dodgeTime = 0; person.pause = 0; person.frozen = 0;   // splatted: run away!
   const pts = mode === 'target' && !person.golden && !person.boss ? 3 : person.points;   // every target is worth 3
   const got = addPoints(pts * (person.boss ? 1 : Math.min(3, streak)));   // boss is always 10
+  const star = isStar ? addPoints(1) : 0;             // star animal: +1 bonus
   if (person.golden) unlock('golden');
   const words = person.golden ? ['MY GOLD!', 'NOT THE SPARKLES!'] : person.skater ? SKATER_YUCKS : person.hadUmbrella ? UMBRELLA_YUCKS : YUCKS;
   addText(person.x, person.y - size - 10, words[Math.floor(Math.random() * words.length)], '#fff');
-  addText(person.x, person.y - size - 40, '+' + got, '#ffe14d');
+  addText(person.x, person.y - size - 40, '+' + (got + star) + (star ? ' ⭐' : ''), '#ffe14d');
   return true;
 }
 
@@ -875,6 +878,8 @@ const WEEKLY = [
   { id: 'level',     text: 'Reach level 8',                need: 8, best: true },
 ];
 const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; })();
+// Star animal of the day: one of your animals gets a ⭐, worth +1 point per splat and double level-up progress today.
+const starAnimal = () => { const mine = ANIMALS.filter(isOwned); let h = 11; for (const ch of todayKey + 'star') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return mine[h % mine.length]; };
 // Daily surprise: a silly twist for the whole day (picked from the date, so it's the same all day).
 const SURPRISES = {
   giant:     ['💩', 'Giant poops!'],
@@ -1012,7 +1017,7 @@ function updatePowerups(dt) {
   }
   powerups = powerups.filter(pu => pu.life > 0);
 }
-function addText(x, y, msg, color) { texts.push({ x, y, msg, color, life: 1.2 }); }
+function addText(x, y, msg, color, life = 1.2) { texts.push({ x, y, msg, color, life }); }
 
 // ---- Input ----
 function pointer(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
@@ -1133,7 +1138,6 @@ function startGame() {
   if (!Array.isArray(life.days)) life.days = [];
   if (!life.days.includes(todayKey)) { life.days.push(todayKey); if (life.days.length > 400) life.days.shift(); }   // played today!
   if (streaks().current >= 3) unlock('streak3');
-  if (SURPRISES[surprise]) addText(W / 2, horizon() + 110, `🎁 Today's surprise: ${SURPRISES[surprise][1]}`, '#ffe14d');
   saveLife();
   mode = 'normal';
   score = 0; level = 1;
@@ -1143,6 +1147,10 @@ function startGame() {
   try { seen = localStorage.getItem('poopTutorialDone'); } catch (e) {}
   tut = seen === '2' ? 0 : seen === '1' ? 5 : 1;       // new players get it all; old players just see the new tips
   tutTimer = 4.5;
+  if (!tut) {                                          // today's extras (after startLevel, which clears old texts)
+    if (SURPRISES[surprise]) addText(W / 2, horizon() + (pocketTop() - horizon()) * 0.3, `🎁 Today's surprise: ${SURPRISES[surprise][1]}`, '#ffe14d', 3);
+    const s = starAnimal(); if (s) addText(W / 2, horizon() + (pocketTop() - horizon()) * 0.3 + 30, `⭐ Star animal today: ${s.emoji} ${s.name} (+1 per splat)`, '#fff59d', 3);
+  }
 }
 
 // ---- Boss Rush: 60 seconds of giant bosses, one after another, each one faster ----
@@ -1764,6 +1772,7 @@ const HELP_PAGES = [
       ['🔥', 'Combo', 'Hit again within 2 seconds for x2, then x3'],
       ['🪙', 'Coins', 'Your points become coins for the shop'],
       ['📅', 'Daily challenge', 'A new one every day, worth 30 coins'],
+      ['⭐', 'Star animal', 'One of your animals gets a ⭐ each day: +1 per splat'],
     ] },
   { title: '🗺️ The places', rows: () => PLACES.slice(0, 10).map(placeRow) },
   { title: '🗺️ More places', rows: () => PLACES.slice(10).map((pl, i) => placeRow(pl, i + 10))
@@ -1885,6 +1894,7 @@ function drawPocket() {
     ctx.globalAlpha = 1;
     if (locked) emoji('🔒', r.x + r.w - 10, r.y + r.h - 10, r.w * 0.32);
     label(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='][i] || '', r.x + 9, r.y + 10, 12, '#fff', false);   // the key for each animal
+    if (ANIMALS[i] === starAnimal()) emoji('⭐', r.x + r.w - 7, r.y + 7, Math.max(12, r.w * 0.3));   // star animal of the day
   });
 }
 
@@ -1976,7 +1986,10 @@ function draw() {
   drawConfetti();
   drawPocket();
   if (drag) emoji(ANIMALS[current].food, drag.x, drag.y, 48);
-  for (const t of texts) { ctx.globalAlpha = Math.min(1, t.life * 2); label(t.msg, t.x, t.y, 22, t.color); ctx.globalAlpha = 1; }
+  for (const t of texts) {                             // floating words slide in from the edges so they stay on screen
+    ctx.font = 'bold 22px system-ui, sans-serif'; const hw = Math.min(ctx.measureText(t.msg).width / 2, W / 2 - 8);
+    ctx.globalAlpha = Math.min(1, t.life * 2); label(t.msg, Math.max(hw + 8, Math.min(W - hw - 8, t.x)), t.y, 22, t.color, true, 'center', W - 16); ctx.globalAlpha = 1;
+  }
 
   if (state === 'play' || state === 'banner') drawHud();   // no score bar on the start or end screen
 
