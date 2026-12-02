@@ -1693,16 +1693,16 @@ function drawShop() {
 }
 // ---- How to play: 6 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01j';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01k';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🏕️', 'The Campsite', 'Campfire, fireflies and a Forest Troll'],
+  ['🐡', 'Pufferfish', 'New in the shop: poop puffs up huge'],
   ['☁️', 'Cloud Kingdom', 'Every poop bounces on the clouds!'],
   ['⭐', 'Star animal', 'One animal a day gets +1 per splat'],
   ['🏛️', 'The Museum', 'Paintings, statues and a Living Statue boss'],
   ['🦖', 'T-Rex', 'New in the shop: STOMP! Umbrellas drop'],
   ['🏆', '4 new achievements', 'Zookeeper, Fashion show, Lucky spin, Medal hunter'],
   ['🌸', 'Blossom Garden', 'Watch the wind, it blows your poops!'],
-  ['⛸️', 'The Ice Rink', 'Every poop slides across the ice'],
-  ['🧟', 'Survival', "Don't let 5 people get away! (V)"],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}
@@ -1882,7 +1882,10 @@ function drawPocket() {
   ctx.restore();
   if (sq > 0) emoji('✊', pos.x + 55 * u, pos.y, 50 * u);             // your squeezing hand
   drawLevelBadge(a, pos, u);                           // Lv 1-5 badge and progress next to your animal
-  if (a.ammo === 0 && state === 'play') label('HUNGRY! Feed me →', Math.max(pos.x + 40, 110), top - 18, 20, '#ffe14d');
+  if (a.ammo === 0 && state === 'play') {              // hungry: point at the food bowl
+    if (buttonsFit()) label('HUNGRY! Feed me →', Math.max(pos.x + 40, 110), top - 18, 20, '#ffe14d');
+    else { const rs = buttonRects(), last = rs[rs.length - 1]; label('HUNGRY! Feed me →', (pos.x + bowlPos().x) / 2, last.y + last.h + 16, 20, '#ffe14d'); }   // phones: just under the buttons
+  }
 
   // Food bowl
   const b = bowlPos();
