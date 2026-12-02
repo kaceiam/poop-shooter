@@ -93,12 +93,14 @@ const UMBRELLA_YUCKS = ['NOT FAIR!', 'MY UMBRELLA!', 'TWO POOPS?!'];
 // ---- Levels: reach the goal before time runs out to go to the next level ----
 const LEVEL_TIME = 40;
 let level = 1, levelScore = 0, bannerTime = 0;
-// Level 1 = 8 points, then +4 each level up to level 5 (24). After that only +3, to stay kid-friendly.
-const goal = () => level <= 5 ? 4 + level * 4 : 24 + (level - 5) * 3;
+// Level 1 = 8 points, then +4 each level up to level 5 (24), then 27 at level 6.
+// After that it stays at 30, so every place can be reached (each place has its own twist instead).
+const goal = () => level <= 5 ? 4 + level * 4 : level === 6 ? 27 : 30;
 const lvl = () => mode === 'zen' ? 1 : level;          // zen mode stays easy no matter where you are
-const speedBoost = () => 1 + 0.18 * (lvl() - 1);        // people get faster every level
-const crowdBoost = () => 1 + 0.25 * (lvl() - 1);        // and there are more of them
-const dodgeChance = () => Math.min(0.45, 0.1 + 0.08 * (lvl() - 1));   // more sneaky dodgers too
+const dl = () => mode === 'survive' ? lvl() : Math.min(lvl(), 6);   // people stop getting harder after level 6 (except in survival)
+const speedBoost = () => 1 + 0.18 * (dl() - 1);         // people get faster every level
+const crowdBoost = () => 1 + 0.25 * (dl() - 1);         // and there are more of them
+const dodgeChance = () => Math.min(0.45, 0.1 + 0.08 * (dl() - 1));   // more sneaky dodgers too
 const isBossLevel = () => level % 3 === 0;              // a giant boss on levels 3, 6, 9...
 let bossSpawned = false;
 const NOPES = ['Nope!', 'Missed me!', 'Too slow!', 'Hah!', 'Not today!'];
@@ -1083,6 +1085,7 @@ canvas.addEventListener('pointerdown', e => {
     }
     const mb = modeButtons().find(b => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
     if (mb) { ({ rush: startRush, zen: startZen, target: startTarget, survive: startSurvive, duo: startDuo, free: () => { showPicker = true; } })[mb.id](); return; }   // the mode buttons
+    if (state === 'over' && contBtn && p.x > contBtn.x && p.x < contBtn.x + contBtn.w && p.y > contBtn.y && p.y < contBtn.y + contBtn.h) { continueGame(); return; }
     playAgain();
     return;
   }
@@ -1137,6 +1140,7 @@ addEventListener('keydown', e => {
   if ((e.key === 'f' || e.key === 'F') && onMenu && !menuOpen()) showPicker = true;
   if ((e.key === 'g' || e.key === 'G') && onMenu && !menuOpen()) startTarget();   // G for target practice
   if ((e.key === 'v' || e.key === 'V') && onMenu && !menuOpen()) startSurvive();  // V for survival
+  if ((e.key === 'k' || e.key === 'K') && state === 'over' && contBtn && !menuOpen()) { continueGame(); return; }   // K: keep going
   if ((e.key === ' ' || e.key === 'Enter') && state === 'duoReady') { beginDuoTurn(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && onMenu) {
     if (showNews) closeNews();
@@ -1306,6 +1310,15 @@ function drawPicker() {
   label('Places unlock when you reach them in a normal game · tap anywhere else to go back', W / 2, H - 24, Math.min(13, W / 34), '#ff7ad9', true, 'center', W - 16);
 }
 
+// After a normal game you can keep going from the first level of the place you reached (like a checkpoint),
+// so far-away places can be reached without starting from level 1 every time.
+let contBtn = null;                                    // where the "Keep going" button is on the end screen (or null)
+const contLevel = () => Math.floor((level - 1) / 2) * 2 + 1;
+function continueGame() {
+  const L = contLevel();
+  startGame(); level = L; startLevel();
+  addText(W / 2, horizon() + 60, `▶ Back to ${place().icon} ${place().name}!`, '#9ff', 2.5);
+}
 function playAgain() {                                 // "play again" keeps the same mode
   if (state === 'over' && mode === 'rush') startRush();
   else if (state === 'over' && mode === 'free') startFree(freeIdx);
@@ -1703,15 +1716,15 @@ function drawShop() {
 }
 // ---- How to play: 6 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01k';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01l';                         // change this after each update so the note shows again
 const NEWS = [
+  ['▶️', 'Keep going', 'Game over? Carry on from the place you reached (K)'],
+  ['⚖️', 'Fairer levels', 'After level 6 the goal stays at 30'],
+  ['🚉', 'Train Station', 'All aboard! Boss: Captain Conductor'],
   ['🏕️', 'The Campsite', 'Campfire, fireflies and a Forest Troll'],
   ['🐡', 'Pufferfish', 'New in the shop: poop puffs up huge'],
   ['☁️', 'Cloud Kingdom', 'Every poop bounces on the clouds!'],
-  ['⭐', 'Star animal', 'One animal a day gets +1 per splat'],
   ['🏛️', 'The Museum', 'Paintings, statues and a Living Statue boss'],
-  ['🦖', 'T-Rex', 'New in the shop: STOMP! Umbrellas drop'],
-  ['🏆', '4 new achievements', 'Zookeeper, Fashion show, Lucky spin, Medal hunter'],
   ['🌸', 'Blossom Garden', 'Watch the wind, it blows your poops!'],
 ];
 let showNews = false;
@@ -2089,7 +2102,16 @@ function draw() {
       }
       if (y + ts * 1.5 + 30 < trophyLineY() - 100) y = para(recapText(), W / 2, y + ts * 1.5, Math.min(16, W / 26), '#9ff', W - 24);   // what happened this round (if there's room)
       else y += ts * 0.6;
-      label('Click to play again', W / 2, Math.min(y + ts * 1.4 + (tiny ? 6 : 0), trophyLineY() - 82), Math.min(tiny ? 24 : 32, W / 16), '#ff7ad9');
+      const cy = Math.min(y + ts * 1.4 + (tiny ? 6 : 0), trophyLineY() - 82);
+      contBtn = null;
+      if (mode === 'normal' && level >= 3) {           // two choices: start over, or keep going from this place
+        const bw = Math.min(250, (W - 36) / 2), bh = tiny ? 34 : 42, here = PLACES[Math.floor((contLevel() - 1) / 2) % PLACES.length];
+        ctx.fillStyle = 'rgba(255,122,217,0.9)'; ctx.beginPath(); ctx.roundRect(W / 2 - bw - 6, cy - bh / 2, bw, bh, 12); ctx.fill();
+        label('🔁 Play again', W / 2 - bw / 2 - 6, cy, Math.min(20, bw / 8), '#fff', true, 'center', bw - 12);
+        contBtn = { x: W / 2 + 6, y: cy - bh / 2, w: bw, h: bh };
+        ctx.fillStyle = 'rgba(102,187,106,0.95)'; ctx.beginPath(); ctx.roundRect(contBtn.x, contBtn.y, bw, bh, 12); ctx.fill();
+        label(`▶ Keep going: ${here.icon} ${here.name.replace('The ', '')}`, W / 2 + 6 + bw / 2, cy, Math.min(20, bw / 9), '#fff', true, 'center', bw - 12);
+      } else label('Click to play again', W / 2, cy, Math.min(tiny ? 24 : 32, W / 16), '#ff7ad9');
     }
     drawModeButtons();                                  // 👑 Boss Rush and 🧘 Zen, top left
     const fs = Math.min(18, W / 22);
