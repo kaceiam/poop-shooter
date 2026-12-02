@@ -485,6 +485,7 @@ function shoot(tx, ty) {
 }
 
 function land(p) {
+  if (place().pool && !p.drop) { const [p0, p1] = poolBand(); if (p.ty > p0 && p.ty < p1) { p.size *= 1.5; addText(p.tx, p.ty - 50, 'SPLASH! 💦', '#b3e5fc'); } }   // Water Park: big splashes in the pool
   splats.push({ x: p.tx, y: p.ty, size: p.size, life: place().hot ? 1.5 : 4, hot: !!place().hot, magic: !!ANIMALS[p.animal].homing, ice: !!ANIMALS[p.animal].freeze });
   if (place().snowy) Object.assign(splats[splats.length - 1], { vx: 140, got: new Set() });   // on the mountain, poop rolls downhill
   if (place().icy && !p.drop) Object.assign(splats[splats.length - 1], { vx: (p.tx >= p.sx ? 1 : -1) * 240, got: new Set(), slide: true });   // ice rink: poop slides along
@@ -744,6 +745,7 @@ const ACHIEVEMENTS = [
   { id: 'train', icon: '🚉', name: 'All aboard', how: 'Reach the train station' },
   { id: 'west', icon: '🤠', name: 'Yee-haw', how: 'Reach Wild West Town' },
   { id: 'playground', icon: '🛝', name: 'Recess!', how: 'Reach the playground' },
+  { id: 'waterpark', icon: '🏊', name: 'Making a splash', how: 'Reach the water park' },
   { id: 'pink3', icon: '💗', name: 'Pink party', how: 'Have 3 people pink at once (flamingo)' },
   { id: 'eagleeye', icon: '🦅', name: 'Eagle eye', how: 'Splat a golden person with the eagle' },
   { id: 'worldtour', icon: '🌍', name: 'World tour', how: 'Visit every place' },
@@ -1401,7 +1403,7 @@ function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
   powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
   reactTimer = 5;
-  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground' }[place().name];
+  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground', 'The Water Park': 'waterpark' }[place().name];
   if (placeId) unlock(placeId);
   if (mode === 'normal') dailyEvent('level', level);   // free play can't skip ahead for the challenge
   people = []; poops = []; splats = []; texts = [];
@@ -1756,16 +1758,16 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01o';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01p';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🏊', 'The Water Park', 'Poops in the pool make big splashes!'],
+  ['🐞', 'Ladybug', 'New in the shop: lucky +5 bonus splats'],
   ['🏆', '4 new achievements', 'World tour, Pink party, Eagle eye and more'],
   ['🛝', 'The Playground', 'Swings, a slide and a Giant Teddy'],
   ['🦅', 'Eagle', 'New in the shop: dives at the best person'],
   ['🤠', 'Wild West Town', 'Saloon, tumbleweeds and a Rodeo Rider'],
   ['🦩', 'Flamingo', 'New in the shop: pink poop spreads!'],
   ['▶️', 'Keep going', 'Game over? Carry on from the place you reached (K)'],
-  ['⚖️', 'Fairer levels', 'After level 6 the goal stays at 30'],
-  ['🏕️', 'The Campsite', 'Campfire, fireflies and a Forest Troll'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}

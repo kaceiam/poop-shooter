@@ -93,10 +93,14 @@ const PLACES = [
   { name: 'The Playground', icon: '🛝', sky: ['#4fc3f7', '#e1f5fe'], ground: '#8bc34a', path: '#ffe082',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🤸', '🤸‍♀️'], props: ['⚽', '🪁', '🍦', '🧃'],
     deco: [[0.08, 0.85, '🌳', 44], [0.92, 0.86, '🪣', 28], [0.6, 0.96, '⚽', 20]] },
+  { name: 'The Water Park', icon: '🏊', pool: true, sky: ['#29b6f6', '#e1f5fe'], ground: '#ffe0b2', path: null,
+    people: ['🚶', '🚶‍♀️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️', '🏄', '🤸'], props: ['🛟', '🩱', '🍦', '🕶️'],
+    deco: [[0.06, 0.85, '⛱️', 42], [0.94, 0.86, '🌴', 44], [0.55, 0.97, '🩴', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
 const place = () => PLACES[Math.floor((level - 1) / 2) % PLACES.length];
+const poolBand = () => { const hz = horizon(), top = pocketTop(); return [hz + (top - hz) * 0.42, hz + (top - hz) * 0.72]; };   // where the Water Park pool is
 
 // ---- Seasons (looks only): the game checks today's date ----
 let season = (() => { const m = new Date().getMonth(); return m === 9 ? 'fall' : m === 11 ? 'winter' : m === 1 ? 'love' : ''; })();
@@ -140,6 +144,23 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Water Park') {
+    const top = pocketTop(), now = performance.now() / 1000, [p0, p1] = poolBand();
+    ctx.fillStyle = '#e0f7fa'; ctx.fillRect(0, p0 - 6, W, p1 - p0 + 12);             // pool edge tiles
+    ctx.fillStyle = '#26c6da'; ctx.fillRect(0, p0, W, p1 - p0);                       // the pool
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath();    // ripples
+    for (let i = 0; i < 6; i++) {
+      const y = p0 + (i + 0.5) * (p1 - p0) / 6, off = lowPower ? 0 : Math.sin(now * 2 + i) * 20;
+      for (let x = -40 + off; x < W; x += 80) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 20, y - 4, x + 40, y); }
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#ef5350'; for (let x = 0; x < W; x += 60) ctx.fillRect(x, p0 + (p1 - p0) * 0.5 - 2, 30, 4);   // lane rope
+    const s = Math.min(1, hz / 180);                                                  // a twisty water slide
+    ctx.strokeStyle = '#ffca28'; ctx.lineWidth = 12 * s;
+    ctx.beginPath(); ctx.moveTo(W * 0.15, hz - 100 * s); ctx.bezierCurveTo(W * 0.3, hz - 90 * s, W * 0.05, hz - 40 * s, W * 0.25, hz + 4); ctx.stroke();
+    ctx.fillStyle = '#8d6e63'; ctx.fillRect(W * 0.15 - 4, hz - 100 * s, 8, 100 * s);
+    if (!lowPower) emoji('🛟', W * 0.7 + Math.sin(now * 0.7) * 40, (p0 + p1) / 2 + Math.sin(now * 1.3) * 6, 26);   // a float drifting
+  }
   if (here.name === 'The Playground') {
     const now = performance.now() / 1000, s = Math.min(1, hz / 180);
     const sx = W * 0.2, sh = 90 * s;                                                  // swings
@@ -747,5 +768,6 @@ const BOSSES = {
   'The Train Station': ['🧑‍✈️', 'Captain Conductor', '🎩'],
   'Wild West Town': ['🏇', 'Rodeo Rider', '🤠'],
   'The Playground': ['🧸', 'Giant Teddy', '🎀'],
+  'The Water Park': ['🐋', 'Big Splash', '🕶️'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
