@@ -83,6 +83,8 @@ const ANIMALS = [
     price: 800, shopText: 'Pink poop: splatted people splat whoever they bump into' },
   { name: 'Eagle',    emoji: '🦅', food: '🐟', foodName: 'fish', maxAmmo: 2, perFood: 1, splat: 30, speed: 1.3, seek: true,
     price: 850, shopText: 'Eagle eye: dives at the best person on screen' },
+  { name: 'Ladybug',  emoji: '🐞', food: '🌼', foodName: 'daisies', maxAmmo: 3, perFood: 1, splat: 26, speed: 1.2, lucky: true,
+    price: 900, shopText: 'Lucky poop: 1 in 3 splats gets a +5 bonus' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -266,6 +268,7 @@ const REACTIONS = {
   Pufferfish: ['curious', ['A fish?! 🐡', 'Why is it puffing?']],
   Flamingo: ['curious', ['So pink! 🦩', 'Is it standing on one leg?']],
   Eagle:    ['scared',  ['An EAGLE! 🦅', 'Duck and cover!']],
+  Ladybug:  ['curious', ['A ladybug! 🐞', 'Make a wish!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -647,6 +650,8 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
   const pts = mode === 'target' && !person.golden && !person.boss ? 3 : person.points;   // every target is worth 3
   const got = addPoints(pts * (person.boss ? 1 : Math.min(3, streak)));   // boss is always 10
   const star = isStar ? addPoints(1) : 0;             // star animal: +1 bonus
+  const luck = ANIMALS[current].lucky && !person.boss && Math.random() < 1 / 3 ? addPoints(5) : 0;   // ladybug: lucky bonus
+  if (luck) { addText(person.x, person.y - size - 70, '🍀 LUCKY! +' + luck, '#69f0ae'); sfx('magic'); }
   if (person.golden) { unlock('golden'); if (ANIMALS[current].seek) unlock('eagleeye'); }
   const words = person.golden ? ['MY GOLD!', 'NOT THE SPARKLES!'] : person.skater ? SKATER_YUCKS : person.hadUmbrella ? UMBRELLA_YUCKS : YUCKS;
   addText(person.x, person.y - size - 10, words[Math.floor(Math.random() * words.length)], '#fff');
