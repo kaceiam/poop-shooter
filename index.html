@@ -77,6 +77,8 @@ const ANIMALS = [
     price: 650, shopText: 'Buries 3 acorn traps that splat walkers' },
   { name: 'T-Rex',    emoji: '🦖', food: '🍖', foodName: 'meat', maxAmmo: 2, perFood: 1, splat: 40, speed: 0.9, stomp: true,
     price: 700, shopText: 'STOMP! Everyone trips and drops their umbrella' },
+  { name: 'Pufferfish', emoji: '🐡', food: '🐚', foodName: 'shells', maxAmmo: 2, perFood: 1, splat: 26, speed: 1.0, puff: true,
+    price: 750, shopText: 'Poop puffs up into a giant spiky ball' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -255,6 +257,7 @@ const REACTIONS = {
   Owl:      ['curious', ['Hoo? 🦉', 'Who goes there?']],
   Squirrel: ['curious', ['A squirrel! 🐿️', 'So fluffy!']],
   'T-Rex':  ['scared',  ['A DINOSAUR! 🦖', 'RUN!']],
+  Pufferfish: ['curious', ['A fish?! 🐡', 'Why is it puffing?']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -471,6 +474,7 @@ function land(p) {
   }
   if (ANIMALS[p.animal].freeze) freezeAround(p.tx, p.ty);   // penguin!
   if (ANIMALS[p.animal].stink) clouds.push({ x: p.tx, y: p.ty, r: 60, life: 3, got: new Set() });   // skunk!
+  if (ANIMALS[p.animal].puff && !p.mini) clouds.push({ x: p.tx, y: p.ty, r: 20, grow: 70, life: 1.5, got: new Set(), puff: true });   // pufferfish: it puffs up!
   if (ANIMALS[p.animal].traps && !p.mini) for (let i = 0; i < ANIMALS[p.animal].traps; i++) traps.push({ x: Math.max(20, Math.min(W - 20, p.tx + (i - 1) * 70)), y: p.ty, life: 8 });   // squirrel: acorn traps
   if (ANIMALS[p.animal].stomp && !p.mini) {            // t-rex: STOMP! everyone trips for a moment and drops their umbrella
     for (const q of people) {
@@ -668,6 +672,7 @@ function updateTraps(dt) {
 function updateClouds(dt) {
   for (const c of clouds) {
     c.life -= dt;
+    if (c.grow) c.r += c.grow * dt;                   // pufferfish puffs grow bigger
     for (const person of people) {
       if (person.hit || c.got.has(person)) continue;
       const bodyY = person.y - 70 * person.scale * 0.45;
@@ -1974,7 +1979,19 @@ function draw() {
     ctx.globalAlpha = 1;
   }
   for (const t of traps) if (t.life > 2 || Math.floor(t.life * 6) % 2) emoji('🌰', t.x, t.y + 8, 22);   // acorn traps (blink when nearly gone)
-  for (const c of clouds) {                            // green stink clouds
+  for (const c of clouds) {                            // green stink clouds (and pufferfish puffs)
+    if (c.puff) {                                      // a spiky yellow ball that grows
+      ctx.globalAlpha = Math.min(0.6, c.life);
+      ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#ff8f00'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let k = 0; k < 24; k++) {                   // zig-zag edge = spikes
+        const a = k / 24 * Math.PI * 2, rr = c.r * (k % 2 ? 1 : 1.15);
+        ctx.lineTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr * 0.6);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = Math.min(1, c.life * 2); emoji('🐡', c.x, c.y, Math.min(70, c.r * 0.7)); ctx.globalAlpha = 1;
+      continue;
+    }
     ctx.globalAlpha = Math.min(0.55, c.life * 0.5);
     ctx.fillStyle = '#8bc34a';
     const wob = Math.sin(performance.now() / 250 + c.x) * 5;
