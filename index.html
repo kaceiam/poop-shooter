@@ -81,6 +81,8 @@ const ANIMALS = [
     price: 750, shopText: 'Poop puffs up into a giant spiky ball' },
   { name: 'Flamingo', emoji: '🦩', food: '🍉', foodName: 'watermelon', maxAmmo: 2, perFood: 1, splat: 30, speed: 1.1, pink: true,
     price: 800, shopText: 'Pink poop: splatted people splat whoever they bump into' },
+  { name: 'Eagle',    emoji: '🦅', food: '🐟', foodName: 'fish', maxAmmo: 2, perFood: 1, splat: 30, speed: 1.3, seek: true,
+    price: 850, shopText: 'Eagle eye: dives at the best person on screen' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -263,6 +265,7 @@ const REACTIONS = {
   'T-Rex':  ['scared',  ['A DINOSAUR! 🦖', 'RUN!']],
   Pufferfish: ['curious', ['A fish?! 🐡', 'Why is it puffing?']],
   Flamingo: ['curious', ['So pink! 🦩', 'Is it standing on one leg?']],
+  Eagle:    ['scared',  ['An EAGLE! 🦅', 'Duck and cover!']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -456,6 +459,15 @@ function shoot(tx, ty) {
     for (let i = 0; i < a.spread; i++) poops.push(make(tx + (i - (a.spread - 1) / 2) * gap, ty));
   } else {
     const poop = make(tx, ty);
+    if (a.seek) {                                      // eagle: dive at the best person on screen (golden first, then the fast ones)
+      let best = null, bestScore = -1;
+      for (const p of people) {
+        if (p.hit || p.boss || p.x < 20 || p.x > W - 20) continue;
+        const v = (p.umbrella ? 0.5 : p.points) * 1000 - Math.hypot(p.x - tx, p.y - ty);   // worth the most (umbrellas would block it), then nearest to your click
+        if (v > bestScore) { bestScore = v; best = p; }
+      }
+      if (best) { poop.follow = best; poop.tx = best.x; poop.ty = best.y - 35 * best.scale; }
+    }
     if (a.homing) {                                    // unicorn: lock on to the person nearest the click
       let bestD = 220;
       for (const p of people) {
@@ -1963,6 +1975,7 @@ function drawPoopFlying(p) {
   const arc = p.drop ? 0 : p.back ? 20 : p.bounced || p.mini ? 45 : p.floaty ? 230 : p.sink ? 50 : 120;     // bat poop falls straight down, a bounce is a small hop
   const y = p.sy + (p.ty - p.sy) * k - Math.sin(k * Math.PI) * arc;
   const size = (p.size * 0.9) * (1 - k * 0.45);
+  if (ANIMALS[p.animal].seek && p.follow) emoji('🦅', x, y - size * 0.8, size * 0.9, p.tx > p.sx);   // the eagle carries it
   if (ANIMALS[p.animal].homing) emoji('✨', x - (p.tx - p.sx) * 0.06, y + 14, size * 0.8);   // magic sparkles
   if (p.chained) emoji('🔥', x - 8, y + 10, size * 0.8);                       // dragon fire trail
   if (p.buzz) emoji('🐝', x + Math.sin(p.t * 40) * 6, y - size * 0.7, size * 0.9);   // a bee carries each swarm poop

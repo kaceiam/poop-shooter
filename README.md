@@ -8,7 +8,7 @@ A silly browser game by Kace. You've got an animal in your pocket. Squeeze it to
 2. **Click the park** to squeeze your animal and shoot poop where you clicked. The poop takes a moment to fly, so aim ahead of people who are walking.
 3. **Out of poop?** Your animal gets hungry. Drag its food from the red bowl to its mouth to feed it and reload.
 4. **Switch animals** with keys 1-9, 0, - and = or the buttons in your pocket.
-   Your points turn into coins 🪙 after each game. Save them for the 🛒 shop (bottom of the start screen, or press S): the duck 🦆, bat 🦇, penguin 🐧, octopus 🐙, kangaroo 🦘, dragon 🐉, whale 🐳, frog 🐸, turtle 🐢, hedgehog 🦔, bee 🐝, owl 🦉, squirrel 🐿️, T-Rex 🦖, pufferfish 🐡 and flamingo 🦩 are waiting!
+   Your points turn into coins 🪙 after each game. Save them for the 🛒 shop (bottom of the start screen, or press S): the duck 🦆, bat 🦇, penguin 🐧, octopus 🐙, kangaroo 🦘, dragon 🐉, whale 🐳, frog 🐸, turtle 🐢, hedgehog 🦔, bee 🐝, owl 🦉, squirrel 🐿️, T-Rex 🦖, pufferfish 🐡, flamingo 🦩 and eagle 🦅 are waiting!
    The shop also has 🎩 hats for your pocket animal (just for looks).
 5. Each level gives you 40 seconds to reach a goal score. Make it and you go to the next level, where people walk faster and there are more of them (until level 6; after that the goal stays at 30 and each new place brings its own twist). Out of time? Tap ▶ Keep going (or press K) to start again from the first level of the place you reached. Runners 🏃 are worth 3, and hitting two people with one poop gives a bonus. Hit someone again within 2 seconds for a 🔥 combo: x2, then x3!
 6. Watch out for sneaky people! They hop out of the way of small poops (bird, dog), but they can't escape the big splats (cow, elephant). They're worth 2, and there are more of them every level.
@@ -58,6 +58,7 @@ Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press
 | 🦖 T-Rex (shop, 700 🪙) | meat 🍖 | 2 | STOMP: the ground shakes, everyone stops for a moment and drops their umbrella |
 | 🐡 Pufferfish (shop, 750 🪙) | shells 🐚 | 2 | puff: the poop puffs up into a giant spiky ball that splats everyone it touches as it grows |
 | 🦩 Flamingo (shop, 800 🪙) | watermelon 🍉 | 2 | pink poop: splatted people turn pink 💗 and splat anyone they bump into while they run off (who turn pink too!) |
+| 🦅 Eagle (shop, 850 🪙) | fish 🐟 | 2 | eagle eye: wherever you click, it dives at the best person on screen (golden people first, and it skips umbrellas) |
 
 Each animal levels up as you splat people with it (Lv 1 to Lv 5 at 15, 40, 80 and 150 splats). Every level makes its splats 5% bigger.
 
