@@ -441,7 +441,7 @@ function shoot(tx, ty) {
   const dist = Math.hypot(tx - start.x, ty - start.y);
   const floaty = !!place().lowGravity, sink = !!place().underwater;   // moon: big floaty arcs, reef: slow wobbly sinking
   const dur = (0.35 + dist / 1400) / a.speed * (floaty ? 1.4 : sink ? 1.6 : 1);
-  const size = superTime > 0 ? Math.max(100, a.splat * 1.8) : a.splat * levelBoost(a) * (surprise === 'giant' ? 1.4 : 1);   // super poop = giant splats; higher animal levels splat a bit bigger
+  const size = superTime > 0 ? Math.max(100, a.splat * 1.8) : a.splat * levelBoost(a) * (surprise === 'giant' ? 1.4 : 1) * (floaty ? 1.25 : 1);   // low gravity: splats spread out more   // super poop = giant splats; higher animal levels splat a bit bigger
   const make = (x, y) => ({ sx: start.x, sy: start.y - 30 * ui(), tx: x, ty: y, t: 0, dur, size, animal: current, floaty, sink });
   if (a.line) {                                        // bat: a line of poops dropped from the sky, one after another
     for (let i = 0; i < a.line; i++) {
