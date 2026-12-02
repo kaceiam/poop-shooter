@@ -79,6 +79,8 @@ const ANIMALS = [
     price: 700, shopText: 'STOMP! Everyone trips and drops their umbrella' },
   { name: 'Pufferfish', emoji: '🐡', food: '🐚', foodName: 'shells', maxAmmo: 2, perFood: 1, splat: 26, speed: 1.0, puff: true,
     price: 750, shopText: 'Poop puffs up into a giant spiky ball' },
+  { name: 'Flamingo', emoji: '🦩', food: '🍉', foodName: 'watermelon', maxAmmo: 2, perFood: 1, splat: 30, speed: 1.1, pink: true,
+    price: 800, shopText: 'Pink poop: splatted people splat whoever they bump into' },
 ];
 ANIMALS.forEach(a => a.ammo = a.maxAmmo);
 // What each animal does, for the help screen (shop animals use their shopText).
@@ -260,6 +262,7 @@ const REACTIONS = {
   Squirrel: ['curious', ['A squirrel! 🐿️', 'So fluffy!']],
   'T-Rex':  ['scared',  ['A DINOSAUR! 🦖', 'RUN!']],
   Pufferfish: ['curious', ['A fish?! 🐡', 'Why is it puffing?']],
+  Flamingo: ['curious', ['So pink! 🦩', 'Is it standing on one leg?']],
 };
 let reactTimer = 5;
 function reactTo(a, count) {
@@ -515,7 +518,7 @@ function land(p) {
     const bodyY = person.y - size * 0.45;
     if (Math.abs(person.x - p.tx) < size * 0.4 + p.size * 0.4 &&
         Math.abs(bodyY - p.ty) < size * 0.55 + p.size * 0.3) {
-      if (strike(person, !hits, p.tx, p.ty, ANIMALS[p.animal].silent)) hits++;   // (owl poop sneaks past umbrellas)
+      if (strike(person, !hits, p.tx, p.ty, ANIMALS[p.animal].silent)) { hits++; if (ANIMALS[p.animal].pink) person.pink = 2.5; }   // (owl poop sneaks past umbrellas; flamingo poop turns people pink)
     }
   }
   if (hits) sfx('eww');
@@ -1391,6 +1394,19 @@ function levelUp() {
 }
 
 // ---- Update ----
+// Flamingo: pink people splat anyone they bump into while they run off (and those turn pink too).
+function spreadPink(dt) {
+  for (const p of people) {
+    if (!(p.pink > 0)) continue;
+    p.pink -= dt;
+    for (const q of people) {
+      if (q.hit || q === p || q.boss) continue;
+      if (Math.abs(q.x - p.x) < 30 * (p.scale + q.scale) && Math.abs(q.y - p.y) < 40 * (p.scale + q.scale) * 0.6) {
+        if (strike(q, true, q.x, q.y - 35 * q.scale, true)) { q.pink = 2.5; sfx('eww'); addText(q.x, q.y - 100 * q.scale, 'PINK! 🦩', '#f48fb1'); }
+      }
+    }
+  }
+}
 function movePeople(dt) {
   for (const p of people) {
     if (p.flash) p.flash = Math.max(0, p.flash - dt);
@@ -1546,6 +1562,7 @@ function update(dt) {
   poops = poops.filter(p => p.t < p.dur);
   updateClouds(dt);
   updateTraps(dt);
+  spreadPink(dt);
   updateStorms(dt);
   slowmoTime = Math.max(0, slowmoTime - dt);
   if (state === 'play' && !tut && mode !== 'rush' && mode !== 'duo' && mode !== 'free' && mode !== 'target' && mode !== 'survive' && levelScore >= goal()) levelUp();
@@ -1968,6 +1985,7 @@ function draw() {
     }
     emoji(p.emoji, p.x, p.y - size * 0.45 - bob, size, p.dir === 1);   // emoji face left, so flip
     ctx.filter = 'none';
+    if (p.pink > 0) emoji('💗', p.x, p.y - size * 1.1, size * 0.35);   // flamingo pink
     if (p.golden && !p.hit) { const t = performance.now() / 300; emoji('✨', p.x + Math.cos(t) * size * 0.5, p.y - size * 0.6 - bob + Math.sin(t) * size * 0.3, size * 0.3); }
     ctx.globalAlpha = 1;
     if (p.boss) {
