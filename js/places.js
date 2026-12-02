@@ -102,6 +102,9 @@ const PLACES = [
   { name: 'The Aquarium', icon: '🐠', indoor: true, sky: ['#01579b', '#0277bd'], ground: '#455a64', path: '#546e7a',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['📷', '🎈', '🧸', '🍿'],
     deco: [[0.06, 0.85, '🪸', 34], [0.94, 0.86, '🪸', 32], [0.55, 0.97, '🐚', 18]] },
+  { name: 'The North Pole', icon: '🎅', indoor: true, sky: ['#0d1b3e', '#283593'], ground: '#f5f9ff', path: '#e3f2fd',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '⛷️'], props: ['🎁', '🎁', '🍪', '🥛'],
+    deco: [[0.06, 0.85, '🎄', 44], [0.94, 0.86, '⛄', 40], [0.55, 0.97, '🎁', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -123,7 +126,7 @@ function drawSeason(here, hz, top) {
     }
   } else if (season === 'winter') {
     emoji('🎄', 0.44 * W, hz + 0.95 * (top - hz), 44);
-    if (here.underwater || here.indoor && !['The Haunted House', 'The City', 'The Campsite', 'Cloud Kingdom'].includes(here.name)) return;   // no snow indoors (but yes at night outside)
+    if (here.underwater || here.indoor && !['The Haunted House', 'The City', 'The Campsite', 'Cloud Kingdom', 'The North Pole'].includes(here.name)) return;   // no snow indoors (but yes at night outside)
     ctx.fillStyle = '#fff';                                                          // snow everywhere
     ctx.beginPath();                                                                 // all drawn in one go (faster)
     for (let i = 0; i < 35; i++) {
@@ -150,6 +153,26 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The North Pole') {
+    const now = performance.now() / 1000;
+    const bands = [['rgba(105,240,174,0.35)', 0], ['rgba(64,196,255,0.3)', 1.7], ['rgba(234,128,252,0.25)', 3.1]];   // northern lights
+    for (const [c, ph] of bands) {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, hz * 0.2);
+      for (let x = 0; x <= W; x += 30) ctx.lineTo(x, hz * (0.22 + 0.1 * Math.sin(x / 140 + (lowPower ? 0 : now * 0.6) + ph)));
+      for (let x = W; x >= 0; x -= 30) ctx.lineTo(x, hz * (0.42 + 0.1 * Math.sin(x / 140 + (lowPower ? 0 : now * 0.6) + ph)));
+      ctx.fill();
+    }
+    ctx.fillStyle = '#fff'; for (let i = 0; i < 25; i++) ctx.fillRect((i * 113) % W, (i * 41) % (hz * 0.5), 2, 2);   // stars
+    const wx = W * 0.5, ww = Math.min(240, W * 0.4), wh = hz * 0.5;                   // Santa's workshop
+    ctx.fillStyle = '#8d2b2b'; ctx.fillRect(wx - ww / 2, hz - wh, ww, wh);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(wx - ww / 2 - 12, hz - wh); ctx.lineTo(wx, hz - wh - wh * 0.6); ctx.lineTo(wx + ww / 2 + 12, hz - wh); ctx.fill();   // snowy roof
+    ctx.fillStyle = 'rgba(255,224,130,0.9)'; ctx.fillRect(wx - ww * 0.35, hz - wh * 0.7, ww * 0.2, wh * 0.3); ctx.fillRect(wx + ww * 0.15, hz - wh * 0.7, ww * 0.2, wh * 0.3);
+    ctx.fillStyle = '#4e342e'; ctx.fillRect(wx - ww * 0.08, hz - wh * 0.45, ww * 0.16, wh * 0.45);
+    for (const cx of [W * 0.15, W * 0.85]) {                                          // candy cane poles
+      ctx.lineWidth = 6; for (let k = 0; k < 6; k++) { ctx.strokeStyle = k % 2 ? '#fff' : '#e53935'; ctx.beginPath(); ctx.moveTo(cx, hz - k * 10); ctx.lineTo(cx, hz - k * 10 - 10); ctx.stroke(); }
+    }
+    emoji('🎁', wx - ww * 0.62, hz - 10, 26); emoji('🎁', wx + ww * 0.62, hz - 12, 22);
+  }
   if (here.name === 'The Aquarium') {
     const now = performance.now() / 1000, n = W < 600 ? 2 : 3, tw = W / n;
     for (let i = 0; i < n; i++) {                                                     // big glass fish tanks
@@ -816,5 +839,6 @@ const BOSSES = {
   'The Water Park': ['🐋', 'Big Splash', '🕶️'],
   'Pumpkin Patch': ['🦃', 'Giant Turkey', '🎩'],
   'The Aquarium': ['🐙', 'Giant Octopus', '👑'],
+  'The North Pole': ['🦌', 'Giant Reindeer', '🎄'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];

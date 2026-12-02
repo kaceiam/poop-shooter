@@ -768,6 +768,7 @@ const ACHIEVEMENTS = [
   { id: 'waterpark', icon: '🏊', name: 'Making a splash', how: 'Reach the water park' },
   { id: 'pumpkin', icon: '🎃', name: 'Pick a pumpkin', how: 'Reach the pumpkin patch' },
   { id: 'aquarium', icon: '🐠', name: 'Fish watcher', how: 'Reach the aquarium' },
+  { id: 'northpole', icon: '🎅', name: 'Ho ho ho', how: 'Reach the North Pole' },
   { id: 'bosses10', icon: '📖', name: 'Boss collector', how: 'Beat 10 different bosses (see the boss book)' },
   { id: 'pink3', icon: '💗', name: 'Pink party', how: 'Have 3 people pink at once (flamingo)' },
   { id: 'eagleeye', icon: '🦅', name: 'Eagle eye', how: 'Splat a golden person with the eagle' },
@@ -1460,7 +1461,7 @@ function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
   powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
   reactTimer = 5;
-  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground', 'The Water Park': 'waterpark', 'Pumpkin Patch': 'pumpkin', 'The Aquarium': 'aquarium' }[place().name];
+  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground', 'The Water Park': 'waterpark', 'Pumpkin Patch': 'pumpkin', 'The Aquarium': 'aquarium', 'The North Pole': 'northpole' }[place().name];
   if (placeId) unlock(placeId);
   if (mode === 'normal') dailyEvent('level', level);   // free play can't skip ahead for the challenge
   people = []; poops = []; splats = []; texts = [];
@@ -1815,8 +1816,9 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01u';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01v';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🎅', 'The North Pole', 'Northern lights and a Giant Reindeer'],
   ['🔥', 'Streak bonus', 'Play every day: up to 50 coins a day'],
   ['🕶️', '6 new hats', 'Shades, headphones, a donut, a diamond...'],
   ['📖', 'Boss book', 'Collect all 31 bosses (Stats, page 3)'],
@@ -1824,7 +1826,6 @@ const NEWS = [
   ['🐍', 'Snake', 'New in the shop: poop slithers after people'],
   ['🎃', 'Pumpkin Patch', 'Scarecrow, a red barn and a Giant Turkey'],
   ['🏊', 'The Water Park', 'Poops in the pool make big splashes!'],
-  ['🦩', 'Flamingo', 'New in the shop: pink poop spreads!'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}
