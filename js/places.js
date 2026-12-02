@@ -90,6 +90,9 @@ const PLACES = [
   { name: 'Wild West Town', icon: '🤠', sky: ['#ff8a65', '#ffe0b2'], ground: '#d7a86e', path: '#bc8f5a',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🌵', '🐴', '💰', '🥤'],
     deco: [[0.06, 0.85, '🌵', 42], [0.94, 0.86, '🌵', 36], [0.55, 0.96, '🪨', 20]] },
+  { name: 'The Playground', icon: '🛝', sky: ['#4fc3f7', '#e1f5fe'], ground: '#8bc34a', path: '#ffe082',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🤸', '🤸‍♀️'], props: ['⚽', '🪁', '🍦', '🧃'],
+    deco: [[0.08, 0.85, '🌳', 44], [0.92, 0.86, '🪣', 28], [0.6, 0.96, '⚽', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -137,6 +140,29 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Playground') {
+    const now = performance.now() / 1000, s = Math.min(1, hz / 180);
+    const sx = W * 0.2, sh = 90 * s;                                                  // swings
+    ctx.strokeStyle = '#d32f2f'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(sx - 50 * s, hz); ctx.lineTo(sx - 30 * s, hz - sh); ctx.lineTo(sx + 30 * s, hz - sh); ctx.lineTo(sx + 50 * s, hz); ctx.stroke();
+    ctx.strokeStyle = '#424242'; ctx.lineWidth = 2;
+    for (const [off, ph] of [[-14, 0], [14, 1.7]]) {
+      const a = lowPower ? 0 : Math.sin(now * 2 + ph) * 0.5, px = sx + off * s, len = sh * 0.75;
+      const ex = px + Math.sin(a) * len, ey = hz - sh + Math.cos(a) * len;
+      ctx.beginPath(); ctx.moveTo(px, hz - sh); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.fillStyle = '#1976d2'; ctx.fillRect(ex - 8 * s, ey - 2, 16 * s, 5);
+    }
+    const lx = W * 0.55, lh = 80 * s;                                                 // slide
+    ctx.fillStyle = '#ffb300'; ctx.fillRect(lx - 6, hz - lh, 6, lh);
+    ctx.strokeStyle = '#ff7043'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(lx, hz - lh); ctx.quadraticCurveTo(lx + 50 * s, hz - lh * 0.2, lx + 90 * s, hz); ctx.stroke();
+    ctx.strokeStyle = '#90a4ae'; ctx.lineWidth = 2; for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(lx - 12, hz - k * lh / 5); ctx.lineTo(lx - 6, hz - k * lh / 5); ctx.stroke(); }
+    const kx = W * 0.82, tilt = lowPower ? 0 : Math.sin(now * 1.5) * 0.25;           // seesaw
+    ctx.fillStyle = '#6d4c41'; ctx.beginPath(); ctx.moveTo(kx - 8, hz); ctx.lineTo(kx, hz - 16); ctx.lineTo(kx + 8, hz); ctx.fill();
+    ctx.save(); ctx.translate(kx, hz - 16); ctx.rotate(tilt); ctx.fillStyle = '#7cb342'; ctx.fillRect(-55 * s, -4, 110 * s, 7); ctx.restore();
+    ctx.fillStyle = '#ffe0b2'; ctx.beginPath(); ctx.ellipse(W * 0.38, hz + 22, 46 * s, 12, 0, 0, Math.PI * 2); ctx.fill();   // sandbox
+    emoji('🏰', W * 0.38, hz + 14, 20);
+  }
   if (here.name === 'Wild West Town') {
     const top = pocketTop(), now = performance.now() / 1000;
     const shops = [['SALOON', '#8d6e63'], ['BANK', '#a1887f'], ['SHERIFF', '#795548'], ['STORE', '#8d6e63']];
@@ -720,5 +746,6 @@ const BOSSES = {
   'The Campsite': ['🧌', 'Forest Troll', '🍄'],
   'The Train Station': ['🧑‍✈️', 'Captain Conductor', '🎩'],
   'Wild West Town': ['🏇', 'Rodeo Rider', '🤠'],
+  'The Playground': ['🧸', 'Giant Teddy', '🎀'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
