@@ -496,7 +496,7 @@ function land(p) {
       poops.push({ sx: p.tx, sy: p.ty, tx, ty, t: 0, dur: 0.3, size: Math.max(20, p.size * 0.6), animal: p.animal, mini: true });
     }
   }
-  if ((ANIMALS[p.animal].bounce || surprise === 'bouncy') && !p.bounced && !p.drop && !p.mini && !p.back && !p.stormDrop) {        // duck: hop forward to a second spot
+  if ((ANIMALS[p.animal].bounce || surprise === 'bouncy' || place().bouncy) && !p.bounced && !p.drop && !p.mini && !p.back && !p.stormDrop) {        // duck: hop forward to a second spot
     const tx = Math.max(20, Math.min(W - 20, p.tx + (p.tx - p.sx) * 0.4));
     const ty = Math.max(horizon() + 20, Math.min(pocketTop() - 20, p.ty + (p.ty - p.sy) * 0.4));
     poops.push({ sx: p.tx, sy: p.ty, tx, ty, t: 0, dur: 0.35, size: p.size, animal: p.animal, bounced: true });
@@ -711,6 +711,7 @@ const ACHIEVEMENTS = [
   { id: 'rink', icon: '⛸️', name: 'On thin ice', how: 'Reach the ice rink' },
   { id: 'garden', icon: '🌸', name: 'Flower power', how: 'Reach the Blossom Garden' },
   { id: 'museum', icon: '🏛️', name: 'Art lover', how: 'Reach the museum' },
+  { id: 'clouds', icon: '☁️', name: 'Head in the clouds', how: 'Reach Cloud Kingdom' },
   { id: 'target30', icon: '🎯', name: 'Sharpshooter', how: 'Score 30 in Target practice' },
   { id: 'strike',   icon: '🎳', name: 'Bowling strike', how: 'Splat 3 people with one hedgehog roll' },
   { id: 'swarm',    icon: '🐝', name: 'Buzz off', how: 'All 3 bees in a swarm hit someone' },
@@ -1351,7 +1352,7 @@ function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
   powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; slowmoTime = 0; wind = 0; windTimer = 0;
   reactTimer = 5;
-  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum' }[place().name];
+  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds' }[place().name];
   if (placeId) unlock(placeId);
   if (mode === 'normal') dailyEvent('level', level);   // free play can't skip ahead for the challenge
   people = []; poops = []; splats = []; texts = [];
@@ -1686,16 +1687,16 @@ function drawShop() {
 }
 // ---- How to play: 6 pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-01i';                         // change this after each update so the note shows again
+const VERSION = '2026-12-01j';                         // change this after each update so the note shows again
 const NEWS = [
+  ['☁️', 'Cloud Kingdom', 'Every poop bounces on the clouds!'],
+  ['⭐', 'Star animal', 'One animal a day gets +1 per splat'],
+  ['🏛️', 'The Museum', 'Paintings, statues and a Living Statue boss'],
   ['🦖', 'T-Rex', 'New in the shop: STOMP! Umbrellas drop'],
   ['🏆', '4 new achievements', 'Zookeeper, Fashion show, Lucky spin, Medal hunter'],
   ['🌸', 'Blossom Garden', 'Watch the wind, it blows your poops!'],
   ['⛸️', 'The Ice Rink', 'Every poop slides across the ice'],
   ['🧟', 'Survival', "Don't let 5 people get away! (V)"],
-  ['🏅', 'Medals', 'Win bronze, silver or gold in Free play'],
-  ['🎡', 'Daily spin', 'A free spin every day for coins or a hat'],
-  ['🌋', 'The Volcano', 'Lava, smoke and sizzling poops. Boss: Lava Rex'],
 ];
 let showNews = false;
 try { showNews = localStorage.getItem('poopSeenVersion') !== VERSION; } catch (e) {}

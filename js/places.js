@@ -78,6 +78,9 @@ const PLACES = [
   { name: 'The Museum', icon: '🏛️', indoor: true, sky: ['#5d4037', '#8d6e63'], ground: '#eceff1', path: '#b0bec5',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🧍', '🧍‍♀️', '🧑‍🎨', '👮'], props: ['📷', '🗺️', '🎨', '🖼️'],
     deco: [[0.06, 0.85, '🏺', 34], [0.94, 0.85, '🏺', 34], [0.5, 0.97, '🪙', 16]] },
+  { name: 'Cloud Kingdom', icon: '☁️', bouncy: true, indoor: true, sky: ['#b39ddb', '#e1f5fe'], ground: '#fafafa', path: '#e3f2fd',
+    people: ['🚶', '🚶‍♀️', '🧚', '🧚‍♂️', '🏃', '🧍', '🧍‍♀️'], props: ['🎈', '🪁', '⭐', '🌈'],
+    deco: [[0.08, 0.85, '☁️', 40], [0.92, 0.86, '☁️', 36], [0.55, 0.96, '⭐', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -91,7 +94,7 @@ function drawSeason(here, hz, top) {
   const now = performance.now() / 1000;
   if (season === 'fall') {
     emoji('🎃', 0.36 * W, hz + 0.93 * (top - hz), 34); emoji('🎃', 0.8 * W, hz + 0.97 * (top - hz), 28);
-    if (here.underwater || here.name === 'The Moon' || here.name === 'The Space Station' || here.name === 'The Museum') return;
+    if (here.underwater || here.name === 'The Moon' || here.name === 'The Space Station' || here.name === 'The Museum' || here.name === 'Cloud Kingdom') return;
     for (let i = 0; i < 6; i++) {                                                   // falling leaves
       const x = ((i * 173) % W) + Math.sin(now + i) * 30, y = (now * (30 + i * 6) + i * 90) % top;
       emoji('🍂', x, y, 18);
@@ -125,6 +128,23 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'Cloud Kingdom') {
+    const top = pocketTop(), now = performance.now() / 1000;
+    const rc = ['#ef5350', '#ffa726', '#ffee58', '#66bb6a', '#42a5f5', '#7e57c2'];   // a big rainbow
+    ctx.lineWidth = Math.max(5, hz * 0.04);
+    rc.forEach((c, i) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(W * 0.5, hz, hz * (0.8 - i * 0.05), Math.PI, 0); ctx.stroke(); });
+    ctx.fillStyle = '#fff';                                                          // fluffy cloud ground edge
+    for (let i = 0; i < Math.ceil(W / 50) + 1; i++) { ctx.beginPath(); ctx.arc(i * 50, hz + 4, 30, Math.PI, 0); ctx.fill(); }
+    ctx.fillStyle = 'rgba(227,242,253,0.9)';                                          // puffy bumps on the ground
+    for (let i = 0; i < 8; i++) {
+      const x = (i * 173) % W, y = hz + 30 + ((i * 59) % Math.max(1, top - hz - 50));
+      ctx.beginPath(); ctx.ellipse(x, y, 40, 12, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!lowPower) {                                                                  // floating islands drifting by
+      emoji('🏝️', ((now * 20) % (W + 120)) - 60, hz * 0.3, 34);
+      emoji('🎈', W * 0.82 + Math.sin(now) * 10, hz * 0.45 - (now * 10) % 30, 26);
+    }
+  }
   if (here.name === 'The Museum') {
     const top = pocketTop();
     ctx.fillStyle = '#bcaaa4'; ctx.fillRect(0, hz * 0.12, W, hz * 0.88);              // the gallery wall
@@ -624,5 +644,6 @@ const BOSSES = {
   'The Ice Rink': ['🐧', 'Emperor Penguin', '👑'],
   'Blossom Garden': ['🐼', 'Giant Panda', '🎋'],
   'The Museum':   ['🗿', 'Living Statue', '🎩'],
+  'Cloud Kingdom': ['🧞', 'Cloud Genie', '✨'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
