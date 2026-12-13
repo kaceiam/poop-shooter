@@ -111,11 +111,16 @@ const PLACES = [
   { name: 'Mushroom Forest', icon: '🍄', sky: ['#4a148c', '#9575cd'], ground: '#558b2f', path: '#6d4c41',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🔦', '🧺', '🍄', '🦋'],
     deco: [[0.06, 0.85, '🍄', 40], [0.94, 0.86, '🍄', 34], [0.55, 0.97, '🐌', 20]] },
+  { name: 'The Theater', icon: '🎭', indoor: true, spotlight: true, sky: ['#1a0a0a', '#3e1010'], ground: '#5d3a1a', path: '#6d4425',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🕺', '💃', '🧍', '🧍‍♀️'], props: ['🌹', '🎟️', '🍿', '🎻'],
+    deco: [[0.06, 0.85, '🎭', 34], [0.94, 0.86, '🌹', 26], [0.55, 0.97, '🎟️', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
 const place = () => PLACES[Math.floor((level - 1) / 2) % PLACES.length];
 const poolBand = () => { const hz = horizon(), top = pocketTop(); return [hz + (top - hz) * 0.42, hz + (top - hz) * 0.72]; };   // where the Water Park pool is
+const SPOT_R = 90;   // The Theater: how wide the spotlight is
+const spotX = () => W / 2 + Math.sin(performance.now() / 2000) * W * 0.32;   // where the spotlight is right now
 
 // ---- Seasons (looks only): the game checks today's date ----
 let season = (() => { const m = new Date().getMonth(); return m === 9 ? 'fall' : m === 11 ? 'winter' : m === 1 ? 'love' : ''; })();
@@ -159,6 +164,25 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Theater') {
+    const top = pocketTop(), sx = spotX(), now = performance.now() / 1000;
+    ctx.fillStyle = '#b71c1c';                                                       // big red curtains at the sides
+    for (const side of [0, 1]) {
+      const x0 = side ? W * 0.84 : 0;
+      ctx.fillRect(x0, 0, W * 0.16, hz + 6);
+      ctx.fillStyle = 'rgba(0,0,0,0.18)'; for (let k = 0; k < 4; k++) ctx.fillRect(x0 + k * W * 0.04 + W * 0.015, 0, W * 0.01, hz + 6); ctx.fillStyle = '#b71c1c';
+    }
+    ctx.fillStyle = '#c62828'; ctx.fillRect(0, 0, W, hz * 0.14);                     // the top curtain
+    ctx.fillStyle = '#ffca28'; ctx.fillRect(0, hz * 0.14, W, 4);
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; ctx.beginPath();          // stage floor boards
+    for (let y = hz + 20; y < top; y += 24) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    const g = ctx.createLinearGradient(0, 0, 0, top);                                 // the moving spotlight
+    g.addColorStop(0, 'rgba(255,249,196,0.05)'); g.addColorStop(1, 'rgba(255,249,196,0.35)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(W / 2 - 10, 0); ctx.lineTo(W / 2 + 10, 0); ctx.lineTo(sx + SPOT_R, top); ctx.lineTo(sx - SPOT_R, top); ctx.fill();
+    ctx.fillStyle = 'rgba(255,249,196,0.22)'; ctx.beginPath(); ctx.ellipse(sx, (hz + top) / 2, SPOT_R, (top - hz) / 2, 0, 0, Math.PI * 2); ctx.fill();
+    if (!lowPower) emoji('✨', sx + Math.sin(now * 3) * 30, hz + 20, 18);
+  }
   if (here.name === 'Mushroom Forest') {
     const top = pocketTop(), now = performance.now() / 1000;
     const caps = ['#e53935', '#ab47bc', '#29b6f6', '#ffb300', '#ec407a'];
@@ -878,5 +902,6 @@ const BOSSES = {
   'The North Pole': ['🦌', 'Giant Reindeer', '🎄'],
   'Dino Land':    ['🦕', 'Long-Neck', '🌿'],
   'Mushroom Forest': ['🐛', 'Giant Caterpillar', '🍄'],
+  'The Theater':  ['🕴️', 'Magic Man', '🎩'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];

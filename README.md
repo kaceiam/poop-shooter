@@ -70,6 +70,7 @@ Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press
 | 63-64 | 🎅 The North Pole | northern lights | 🦌 Giant Reindeer |
 | 65-66 | 🦕 Dino Land | dinosaurs in the back | 🦕 Long-Neck |
 | 67-68 | 🍄 Mushroom Forest | glowing spores | 🐛 Giant Caterpillar |
+| 69-70 | 🎭 The Theater | splats in the moving spotlight score double | 🕴️ Magic Man |
 
 After the last place it goes around again. Out of time? Tap ▶ Keep going to carry on from the place you reached.
 
