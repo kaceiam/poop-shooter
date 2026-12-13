@@ -694,6 +694,8 @@ function strike(person, countsForStreak, x, y, fromCloud) {   // fromCloud: stin
   }
   if (person.dodger) { countStat('dodgers', 5, 'dodger5'); dailyEvent('dodgers'); }
   if (person.skater) dailyEvent('skaters');
+  if (person.golden) dailyEvent('golden');
+  if (person.emoji && person.emoji.startsWith('🏃')) dailyEvent('runners');
   if (person.hadUmbrella) dailyEvent('umbrellas');
   dailyEvent('splat');
   life.splats++;
@@ -1000,6 +1002,9 @@ const CHALLENGES = [
   { id: 'powers',    text: 'Grab 3 power-ups ⭐',          need: 3 },
   { id: 'points',    text: 'Score 40 points in one game',  need: 40, best: true },
   { id: 'level',     text: 'Reach level 4',                need: 4, best: true },
+  { id: 'golden',    text: 'Splat a golden person 🌟',     need: 1 },
+  { id: 'runners',   text: 'Splat 5 runners 🏃',           need: 5 },
+  { id: 'feed',      text: 'Feed your animals 10 times 🍽️', need: 10 },
 ];
 const WEEKLY = [
   { id: 'splat',     text: 'Splat 150 people',             need: 150 },
@@ -1011,6 +1016,9 @@ const WEEKLY = [
   { id: 'powers',    text: 'Grab 12 power-ups ⭐',         need: 12 },
   { id: 'points',    text: 'Score 80 points in one game',  need: 80, best: true },
   { id: 'level',     text: 'Reach level 8',                need: 8, best: true },
+  { id: 'golden',    text: 'Splat 4 golden people 🌟',     need: 4 },
+  { id: 'runners',   text: 'Splat 25 runners 🏃',          need: 25 },
+  { id: 'feed',      text: 'Feed your animals 60 times 🍽️', need: 60 },
 ];
 const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; })();
 // Star animal of the day: one of your animals gets a ⭐, worth +1 point per splat and double level-up progress today.
@@ -1107,6 +1115,7 @@ function feed() {
   a.ammo = Math.min(a.maxAmmo, a.ammo + a.perFood);
   chew = 0.6;
   sfx('nom');
+  dailyEvent('feed');
   if (tut === 3) { tut = 4; tutTimer = 4; }
   addText(animalPos().x, animalPos().y - 70, 'nom nom!', '#fff');
 }
