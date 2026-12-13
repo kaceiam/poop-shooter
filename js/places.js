@@ -120,6 +120,9 @@ const PLACES = [
   { name: 'The Bowling Alley', icon: '🎳', indoor: true, lanes: true, sky: ['#311b92', '#5e35b1'], ground: '#d7a86e', path: null,
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🕺', '💃'], props: ['🎳', '🥤', '🍕', '🧦'],
     deco: [[0.06, 0.85, '🎳', 32], [0.94, 0.86, '🍕', 26], [0.55, 0.97, '🥤', 18]] },
+  { name: 'The Bridge', icon: '🌉', bridge: true, sky: ['#ff8a65', '#ffe0b2'], ground: '#4fc3f7', path: null,
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🎣', '📷', '🧳', '🚲'],
+    deco: [[0.06, 0.97, '🦆', 24], [0.94, 0.95, '🦢', 26]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -128,6 +131,7 @@ const poolBand = () => { const hz = horizon(), top = pocketTop(); return [hz + (
 const SPOT_R = 90;   // The Theater: how wide the spotlight is
 const spotX = () => W / 2 + Math.sin(performance.now() / 2000) * W * 0.32;   // where the spotlight is right now
 const rocketPhase = () => (performance.now() / 1000) % 12;   // The Launch Pad: a rocket every 12 seconds (blast off at 9)
+const bridgeBand = () => { const hz = horizon(), top = pocketTop(); return [hz + (top - hz) * 0.42, hz + (top - hz) * 0.62]; };   // The Bridge: where the deck is (people's feet)
 
 // ---- Seasons (looks only): the game checks today's date ----
 let season = (() => { const m = new Date().getMonth(); return m === 9 ? 'fall' : m === 11 ? 'winter' : m === 1 ? 'love' : ''; })();
@@ -171,6 +175,21 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Bridge') {
+    const top = pocketTop(), now = performance.now() / 1000, [b0, b1] = bridgeBand();
+    ctx.fillStyle = '#0288d1'; ctx.fillRect(0, hz, W, top - hz);                      // the river
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const y = hz + 10 + ((i * 37) % Math.max(1, top - hz - 20)), x = ((i * 131 + (lowPower ? 0 : now * 30)) % (W + 60)) - 30; ctx.moveTo(x, y); ctx.lineTo(x + 30, y); }
+    ctx.stroke();
+    if (!lowPower) { emoji('⛵', ((now * 25) % (W + 100)) - 50, top - 22, 30); emoji('🛶', W - ((now * 18) % (W + 100)) + 50, hz + 18, 24, true); }   // boats passing under
+    ctx.fillStyle = '#795548'; ctx.fillRect(0, b0 - 46, W, b1 - b0 + 46);               // the bridge deck (people walk on it)
+    ctx.fillStyle = '#8d6e63'; for (let x = 0; x < W; x += 30) ctx.fillRect(x, b0 - 46, 3, b1 - b0 + 46);
+    ctx.fillStyle = '#5d4037'; ctx.fillRect(0, b0 - 56, W, 6); ctx.fillRect(0, b1 + 2, W, 6);   // railings
+    for (let x = 20; x < W; x += 80) { ctx.fillRect(x, b0 - 56, 5, 14); ctx.fillRect(x, b1 - 8, 5, 14); }
+    ctx.strokeStyle = '#c62828'; ctx.lineWidth = 5; ctx.beginPath();                  // big red cables overhead
+    ctx.moveTo(0, hz * 0.3); ctx.quadraticCurveTo(W / 2, b0 - 40, W, hz * 0.3); ctx.stroke();
+    ctx.fillStyle = '#c62828'; ctx.fillRect(W * 0.08, hz * 0.2, 12, b0 - 46 - hz * 0.2); ctx.fillRect(W * 0.92 - 12, hz * 0.2, 12, b0 - 46 - hz * 0.2);   // towers
+  }
   if (here.name === 'The Bowling Alley') {
     const top = pocketTop(), now = performance.now() / 1000, n = W < 600 ? 3 : 5;
     for (let i = 0; i < n; i++) {                                                     // lanes running back toward the pins
@@ -939,5 +958,6 @@ const BOSSES = {
   'The Theater':  ['🕴️', 'Magic Man', '🎩'],
   'The Launch Pad': ['🛰️', 'Satellite Sam', '📡'],
   'The Bowling Alley': ['🏋️', 'Strongman Stan', '🎳'],
+  'The Bridge':   ['🦬', 'Big Bison', '🎩'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
