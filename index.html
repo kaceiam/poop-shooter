@@ -1030,6 +1030,21 @@ const WEEKLY = [
   { id: 'feed',      text: 'Feed your animals 60 times 🍽️', need: 60 },
 ];
 const todayKey = (() => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; })();
+// Tips shown one at a time on the start screen.
+const TIPS = [
+  'Big animals (cow, elephant) splat sneaky people who dodge small poops',
+  'Out of time? Tap ▶ Keep going to carry on from the place you reached',
+  'Stats has 3 pages: your stats, your play calendar and your 📖 boss book',
+  'Tap a falling power-up to grab it: ⭐ 💥 🍱 🧲',
+  'Hit someone again within 2 seconds for a 🔥 combo',
+  'Pause and press N for music 🎵',
+  'Your first game each day gives a 🔥 streak bonus',
+  'Win 🥇🥈🥉 medals in 🗺️ Free play',
+  'Each animal gets bigger splats as it levels up',
+  'The ⭐ star animal of the day gets +1 per splat',
+  'Golden people 🌟 are worth 10 points!',
+  'Umbrella people block your first poop ☂️',
+];
 // Star animal of the day: one of your animals gets a ⭐, worth +1 point per splat and double level-up progress today.
 const starAnimal = () => { const mine = ANIMALS.filter(isOwned); let h = 11; for (const ch of todayKey + 'star') h = (h * 31 + ch.charCodeAt(0)) >>> 0; return mine[h % mine.length]; };
 // Daily surprise: a silly twist for the whole day (picked from the date, so it's the same all day).
@@ -2275,6 +2290,8 @@ function draw() {
       if (short) y -= Math.min(32, W / 16) * 0.5;
       label('Click to start', W / 2, Math.min(y + Math.min(32, W / 16) * 1.5, trophyLineY() - 110), Math.min(32, W / 16), '#ff7ad9');
       if (best > 0) label(`Your best: ${best} points · Level ${bestLevel}`, W / 2, Math.min(y + Math.min(32, W / 16) * 3, trophyLineY() - 80), Math.min(18, W / 22), '#fff');
+      const tipY = Math.min(y + Math.min(32, W / 16) * 3, trophyLineY() - 80) + 28;   // a new tip every 6 seconds (when there's room)
+      if (tipY < trophyLineY() - 66) label('💡 ' + TIPS[Math.floor(performance.now() / 6000) % TIPS.length], W / 2, tipY, Math.min(15, W / 26), '#b2ebf2', true, 'center', W - 24);
     } else {
       const short = H < 520;                           // squeeze things together on short screens
       const tiny = H < 380;                            // a small phone held sideways
