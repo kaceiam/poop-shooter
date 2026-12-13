@@ -487,6 +487,10 @@ function shoot(tx, ty) {
     for (let i = 0; i < a.spread; i++) poops.push(make(tx + (i - (a.spread - 1) / 2) * gap, ty));
   } else {
     const poop = make(tx, ty);
+    if (magnetTime > 0 && !a.homing && !a.seek) {       // magnet power-up: the poop chases the person nearest your click
+      let bd = 250;
+      for (const p of people) { if (p.hit) continue; const d = Math.hypot(p.x - tx, (p.y - 35 * p.scale) - ty); if (d < bd) { bd = d; poop.follow = p; } }
+    }
     if (a.seek) {                                      // eagle: dive at the best person on screen (golden first, then the fast ones)
       let best = null, bestScore = -1;
       for (const p of people) {
@@ -1104,9 +1108,10 @@ const POWERS = {
   double: { emoji: '⭐', msg: 'DOUBLE POINTS!' },
   super:  { emoji: '💥', msg: 'SUPER POOP!' },
   food:   { emoji: '🍱', msg: 'FULL TUMMIES!' },
+  magnet: { emoji: '🧲', msg: 'MAGNET POOP!' },
 };
 const POWER_TIME = 8;
-let powerups = [], powerTimer = 8, doubleTime = 0, superTime = 0;
+let powerups = [], powerTimer = 8, doubleTime = 0, superTime = 0, magnetTime = 0;
 function spawnPowerup() {
   const kinds = Object.keys(POWERS);
   powerups.push({
@@ -1119,6 +1124,7 @@ function grabPowerup(pu) {
   powerups = powerups.filter(q => q !== pu);
   if (pu.kind === 'double') doubleTime = POWER_TIME;
   if (pu.kind === 'super') superTime = POWER_TIME;
+  if (pu.kind === 'magnet') magnetTime = POWER_TIME;
   if (pu.kind === 'food') ANIMALS.forEach(a => a.ammo = a.maxAmmo);
   countStat('powers', 3, 'power3');
   dailyEvent('powers');
@@ -1128,6 +1134,7 @@ function grabPowerup(pu) {
 function updatePowerups(dt) {
   doubleTime = Math.max(0, doubleTime - dt);
   superTime = Math.max(0, superTime - dt);
+  magnetTime = Math.max(0, magnetTime - dt);
   powerTimer -= dt;
   if (powerTimer <= 0) { spawnPowerup(); powerTimer = 9 + Math.random() * 5; }
   for (const pu of powerups) {
@@ -1494,7 +1501,7 @@ function finishTutorial() {
 }
 function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
-  powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; chomps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
+  powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; magnetTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; chomps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
   reactTimer = 5;
   const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground', 'The Water Park': 'waterpark', 'Pumpkin Patch': 'pumpkin', 'The Aquarium': 'aquarium', 'The North Pole': 'northpole', 'Dino Land': 'dino', 'Mushroom Forest': 'mushroom', 'The Theater': 'theater' }[place().name];
   if (placeId) unlock(placeId);
@@ -1778,6 +1785,7 @@ function drawHud() {
   const active = [];
   if (doubleTime > 0) active.push(`⭐ x2 ${Math.ceil(doubleTime)}s`);
   if (superTime > 0) active.push(`💥 ${Math.ceil(superTime)}s`);
+  if (magnetTime > 0) active.push(`🧲 ${Math.ceil(magnetTime)}s`);
   if (slowmoTime > 0) active.push(`🐢 ${Math.ceil(slowmoTime)}s`);
   if (wind) active.push(wind > 0 ? 'Wind 🍃→' : '←🍃 Wind');
   if (streak >= 2) active.push(`🔥 x${Math.min(3, streak)}`);
@@ -1853,11 +1861,11 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-13a';                         // change this after each update so the note shows again
+const VERSION = '2026-12-13b';                         // change this after each update so the note shows again
 const NEWS = [
   ['🎭', 'The Theater', 'Splats in the spotlight score double!'],
+  ['🧲', 'Magnet power-up', 'Your poops chase people for 8 seconds'],
   ['🎵', 'Music', 'Turn on a little tune (pause screen, or N)'],
-  ['🍄', 'Mushroom Forest', 'Giant glowing mushrooms and a Giant Caterpillar'],
   ['🦕', 'Dino Land', 'Dinosaurs, a volcano and the Long-Neck'],
   ['🎅', 'The North Pole', 'Northern lights and a Giant Reindeer'],
   ['🐊', 'Crocodile', 'New in the shop: SNAP! Big jaws'],
@@ -1936,6 +1944,7 @@ const HELP_PAGES = [
       ['⭐', 'Double points', 'Every point counts twice for 8 seconds'],
       ['💥', 'Super poop', 'Giant splats for 8 seconds'],
       ['🍱', 'Full tummies', 'Every animal is fed right away'],
+      ['🧲', 'Magnet poop', 'Your poops chase people for 8 seconds'],
       ['🔥', 'Combo', 'Hit again within 2 seconds for x2, then x3'],
       ['🪙', 'Coins', 'Your points become coins for the shop'],
       ['📅', 'Daily challenge', 'A new one every day, worth 30 coins'],
