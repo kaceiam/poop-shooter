@@ -123,6 +123,9 @@ const PLACES = [
   { name: 'The Bridge', icon: '🌉', bridge: true, sky: ['#ff8a65', '#ffe0b2'], ground: '#4fc3f7', path: null,
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🎣', '📷', '🧳', '🚲'],
     deco: [[0.06, 0.97, '🦆', 24], [0.94, 0.95, '🦢', 26]] },
+  { name: 'Balloon Festival', icon: '🎈', balloons: true, sky: ['#81d4fa', '#fff9c4'], ground: '#9ccc65', path: '#ffe082',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🕺', '💃'], props: ['🎈', '🍭', '🧁', '🎉'],
+    deco: [[0.06, 0.85, '🎪', 40], [0.94, 0.86, '🎠', 38], [0.55, 0.97, '🎈', 20]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -175,6 +178,18 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'Balloon Festival') {
+    const now = performance.now() / 1000;
+    const cols = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'];  // hot-air balloons drifting in the sky
+    for (let i = 0; i < 4; i++) {
+      const x = ((i * 0.27 + (lowPower ? 0 : now * 0.01 * (1 + i % 2))) % 1.1) * W, y = hz * (0.45 + (i % 2) * 0.15) + Math.sin(now + i) * 6, r = Math.min(30, hz * 0.15);
+      ctx.fillStyle = cols[i % cols.length]; ctx.beginPath(); ctx.arc(x, y, r, Math.PI, 0); ctx.quadraticCurveTo(x + r, y + r * 0.9, x, y + r * 1.2); ctx.quadraticCurveTo(x - r, y + r * 0.9, x - r, y); ctx.fill();
+      ctx.fillStyle = '#8d6e63'; ctx.fillRect(x - 6, y + r * 1.35, 12, 9);
+    }
+    ctx.strokeStyle = '#e91e63'; ctx.lineWidth = 2; ctx.beginPath();                  // bunting across the top
+    ctx.moveTo(0, hz * 0.06); ctx.quadraticCurveTo(W / 2, hz * 0.22, W, hz * 0.06); ctx.stroke();
+    for (let i = 1; i < 12; i++) { const x = i * W / 12, y = hz * 0.06 + Math.sin(i / 12 * Math.PI) * hz * 0.08; ctx.fillStyle = cols[i % cols.length]; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x + 8, y); ctx.lineTo(x, y + 14); ctx.fill(); }
+  }
   if (here.name === 'The Bridge') {
     const top = pocketTop(), now = performance.now() / 1000, [b0, b1] = bridgeBand();
     ctx.fillStyle = '#0288d1'; ctx.fillRect(0, hz, W, top - hz);                      // the river
@@ -959,5 +974,6 @@ const BOSSES = {
   'The Launch Pad': ['🛰️', 'Satellite Sam', '📡'],
   'The Bowling Alley': ['🏋️', 'Strongman Stan', '🎳'],
   'The Bridge':   ['🦬', 'Big Bison', '🎩'],
+  'Balloon Festival': ['🦒', 'Giant Giraffe', '🎈'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
