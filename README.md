@@ -75,6 +75,7 @@ Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press
 | 73-74 | 🎳 The Bowling Alley | poops roll up the lane and splat everyone on the way | 🏋️ Strongman Stan |
 | 75-76 | 🌉 The Bridge | everyone squeezes onto one narrow deck | 🦬 Big Bison |
 | 77-78 | 🎈 Balloon Festival | pop the floating balloons for +2 | 🦒 Giant Giraffe |
+| 79-80 | 🌗 Twilight Town | day turns to night; splats at night get +1 | 🦉 Big Night Owl |
 
 After the last place it goes around again. Out of time? Tap ▶ Keep going to carry on from the place you reached.
 

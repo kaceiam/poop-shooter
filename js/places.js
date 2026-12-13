@@ -126,6 +126,9 @@ const PLACES = [
   { name: 'Balloon Festival', icon: '🎈', balloons: true, sky: ['#81d4fa', '#fff9c4'], ground: '#9ccc65', path: '#ffe082',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🕺', '💃'], props: ['🎈', '🍭', '🧁', '🎉'],
     deco: [[0.06, 0.85, '🎪', 40], [0.94, 0.86, '🎠', 38], [0.55, 0.97, '🎈', 20]] },
+  { name: 'Twilight Town', icon: '🌗', indoor: true, daynight: true, sky: ['#4fc3f7', '#e1f5fe'], ground: '#7cb342', path: '#bcaaa4',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['🏮', '🔦', '🍦', '🎈'],
+    deco: [[0.06, 0.85, '🌳', 40], [0.94, 0.86, '🏮', 30], [0.55, 0.97, '🌼', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -135,6 +138,7 @@ const SPOT_R = 90;   // The Theater: how wide the spotlight is
 const spotX = () => W / 2 + Math.sin(performance.now() / 2000) * W * 0.32;   // where the spotlight is right now
 const rocketPhase = () => (performance.now() / 1000) % 12;   // The Launch Pad: a rocket every 12 seconds (blast off at 9)
 const bridgeBand = () => { const hz = horizon(), top = pocketTop(); return [hz + (top - hz) * 0.42, hz + (top - hz) * 0.62]; };   // The Bridge: where the deck is (people's feet)
+const nightness = () => (1 - Math.cos(performance.now() / 20000 * Math.PI * 2)) / 2;   // Twilight Town: 0 = day, 1 = night (a full day every 20 s)
 
 // ---- Seasons (looks only): the game checks today's date ----
 let season = (() => { const m = new Date().getMonth(); return m === 9 ? 'fall' : m === 11 ? 'winter' : m === 1 ? 'love' : ''; })();
@@ -151,7 +155,7 @@ function drawSeason(here, hz, top) {
     }
   } else if (season === 'winter') {
     emoji('🎄', 0.44 * W, hz + 0.95 * (top - hz), 44);
-    if (here.underwater || here.indoor && !['The Haunted House', 'The City', 'The Campsite', 'Cloud Kingdom', 'The North Pole'].includes(here.name)) return;   // no snow indoors (but yes at night outside)
+    if (here.underwater || here.indoor && !['The Haunted House', 'The City', 'The Campsite', 'Cloud Kingdom', 'The North Pole', 'Twilight Town'].includes(here.name)) return;   // no snow indoors (but yes at night outside)
     ctx.fillStyle = '#fff';                                                          // snow everywhere
     ctx.beginPath();                                                                 // all drawn in one go (faster)
     for (let i = 0; i < 35; i++) {
@@ -178,6 +182,24 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'Twilight Town') {
+    const top = pocketTop(), n = nightness();
+    const houses = W < 600 ? 4 : 7;
+    for (let i = 0; i < houses; i++) {                                               // a row of little houses
+      const x = (i + 0.5) * W / houses, w = Math.min(70, W / houses * 0.7), h = hz * (0.35 + (i % 3) * 0.08);
+      ctx.fillStyle = ['#ef9a9a', '#ffe082', '#a5d6a7', '#90caf9'][i % 4]; ctx.fillRect(x - w / 2, hz - h, w, h);
+      ctx.fillStyle = '#6d4c41'; ctx.beginPath(); ctx.moveTo(x - w / 2 - 6, hz - h); ctx.lineTo(x, hz - h - w * 0.45); ctx.lineTo(x + w / 2 + 6, hz - h); ctx.fill();
+      ctx.fillStyle = n > 0.5 ? '#ffd54f' : '#e3f2fd'; ctx.fillRect(x - w * 0.25, hz - h * 0.7, w * 0.18, h * 0.22); ctx.fillRect(x + w * 0.07, hz - h * 0.7, w * 0.18, h * 0.22);   // windows light up at night
+    }
+    if (n > 0.02) {                                                                   // the sky (and ground) gets darker
+      ctx.fillStyle = `rgba(10,15,50,${(n * 0.6).toFixed(3)})`; ctx.fillRect(0, 0, W, hz);
+      ctx.fillStyle = `rgba(10,15,50,${(n * 0.35).toFixed(3)})`; ctx.fillRect(0, hz, W, top - hz);
+      ctx.fillStyle = `rgba(255,255,255,${n.toFixed(3)})`; for (let i = 0; i < 25; i++) ctx.fillRect((i * 97) % W, (i * 41) % (hz * 0.6), 2, 2);   // stars come out
+    }
+    const a = performance.now() / 20000 * Math.PI * 2;                               // the sun and the moon take turns
+    emoji(n < 0.5 ? '🌞' : '🌝', W * 0.5 + Math.sin(a) * W * 0.35, hz * (0.25 + 0.3 * Math.abs(Math.cos(a))), Math.min(40, hz * 0.3));
+    if (n > 0.5) label('🌙 Night bonus: +1 per splat', W / 2, hz + 16, 14, '#fff59d');
+  }
   if (here.name === 'Balloon Festival') {
     const now = performance.now() / 1000;
     const cols = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'];  // hot-air balloons drifting in the sky
@@ -975,5 +997,6 @@ const BOSSES = {
   'The Bowling Alley': ['🏋️', 'Strongman Stan', '🎳'],
   'The Bridge':   ['🦬', 'Big Bison', '🎩'],
   'Balloon Festival': ['🦒', 'Giant Giraffe', '🎈'],
+  'Twilight Town': ['🦉', 'Big Night Owl', '🌙'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
