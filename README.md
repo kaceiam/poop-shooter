@@ -72,6 +72,7 @@ Tap **❓ Help** on the start screen (or press ?) for a how-to-play guide. Press
 | 67-68 | 🍄 Mushroom Forest | glowing spores | 🐛 Giant Caterpillar |
 | 69-70 | 🎭 The Theater | splats in the moving spotlight score double | 🕴️ Magic Man |
 | 71-72 | 🚀 The Launch Pad | at blast-off everyone stops to look | 🛰️ Satellite Sam |
+| 73-74 | 🎳 The Bowling Alley | poops roll up the lane and splat everyone on the way | 🏋️ Strongman Stan |
 
 After the last place it goes around again. Out of time? Tap ▶ Keep going to carry on from the place you reached.
 

@@ -117,6 +117,9 @@ const PLACES = [
   { name: 'The Launch Pad', icon: '🚀', rockets: true, sky: ['#0277bd', '#b3e5fc'], ground: '#9e9e9e', path: '#ffeb3b',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['📷', '🔭', '🧃', '📡'],
     deco: [[0.06, 0.85, '📡', 36], [0.94, 0.86, '🚧', 30], [0.55, 0.97, '🔩', 18]] },
+  { name: 'The Bowling Alley', icon: '🎳', indoor: true, lanes: true, sky: ['#311b92', '#5e35b1'], ground: '#d7a86e', path: null,
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🕺', '💃'], props: ['🎳', '🥤', '🍕', '🧦'],
+    deco: [[0.06, 0.85, '🎳', 32], [0.94, 0.86, '🍕', 26], [0.55, 0.97, '🥤', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -168,6 +171,18 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Bowling Alley') {
+    const top = pocketTop(), now = performance.now() / 1000, n = W < 600 ? 3 : 5;
+    for (let i = 0; i < n; i++) {                                                     // lanes running back toward the pins
+      const x0 = i * W / n, x1 = (i + 1) * W / n;
+      ctx.fillStyle = i % 2 ? '#deb887' : '#e6c08f'; ctx.fillRect(x0, hz, x1 - x0, top - hz);
+      ctx.fillStyle = '#4e342e'; ctx.fillRect(x0, hz, 4, top - hz);                     // gutter line
+      for (let k = 0; k < 3; k++) emoji('🎳', (x0 + x1) / 2 + (k - 1) * 12, hz - 10 - (k % 2) * 6, 18);   // pins at the far end
+      emoji('🔺', (x0 + x1) / 2, hz + (top - hz) * 0.7, 10);                            // lane arrow
+    }
+    const lights = ['#ff4081', '#40c4ff', '#ffd740', '#69f0ae'];                       // glowing score screens on the wall
+    for (let i = 0; i < n; i++) { ctx.fillStyle = '#1a237e'; ctx.fillRect(i * W / n + 12, hz * 0.25, W / n - 24, hz * 0.3); ctx.fillStyle = lights[(i + Math.floor(lowPower ? 0 : now)) % 4]; ctx.fillRect(i * W / n + 18, hz * 0.3, (W / n - 36) * 0.6, 6); }
+  }
   if (here.name === 'The Launch Pad') {
     const t = rocketPhase(), rx = W * 0.5, s = Math.min(90, hz * 0.7);
     ctx.fillStyle = '#616161'; ctx.fillRect(rx - s * 0.9, hz - s * 1.1, 10, s * 1.1);   // launch tower
@@ -923,5 +938,6 @@ const BOSSES = {
   'Mushroom Forest': ['🐛', 'Giant Caterpillar', '🍄'],
   'The Theater':  ['🕴️', 'Magic Man', '🎩'],
   'The Launch Pad': ['🛰️', 'Satellite Sam', '📡'],
+  'The Bowling Alley': ['🏋️', 'Strongman Stan', '🎳'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];
