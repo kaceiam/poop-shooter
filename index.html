@@ -901,6 +901,8 @@ if (!Array.isArray(life.days)) life.days = [];         // which days you played,
 function saveLife() { try { localStorage.setItem('poopLife', JSON.stringify(life)); } catch (e) {} }
 function trackTime(dt) {
   life.seconds += dt;
+  if (!life.placeTime) life.placeTime = {};
+  life.placeTime[place().name] = (life.placeTime[place().name] || 0) + dt;   // for 'favourite place' on the stats page
   if (!life.places.includes(place().name)) { life.places.push(place().name); if (PLACES.every(pl => life.places.includes(pl.name))) unlock('worldtour'); }   // somewhere new (been everywhere?)
   lifeSaveTimer += dt;
   if (lifeSaveTimer > 5) { lifeSaveTimer = 0; saveLife(); }   // save every few seconds, not every frame
@@ -919,6 +921,7 @@ function drawStats() {
     ['⏱️', 'Time played', playTimeText()],
     [favA ? favA.emoji : '🐾', 'Favourite animal', favA ? `${favA.name} (${fav[1]} poops)` : 'Go squeeze one!'],
     ['🗺️', 'Places reached', `${life.places.length} of ${PLACES.length}`],
+    ['💖', 'Favourite place', (() => { const e = Object.entries(life.placeTime || {}).sort((a, b) => b[1] - a[1])[0]; const pl = e && PLACES.find(p => p.name === e[0]); return pl ? `${pl.icon} ${pl.name}` : 'Go explore!'; })()],
     ['👑', 'Giant bosses beaten', `${life.bosses}`],
     ['🪙', 'Coins earned', `${life.coins}`],
     ['🏆', 'Achievements', `${unlocked.size} of ${ACHIEVEMENTS.length}`],
