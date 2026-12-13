@@ -114,6 +114,9 @@ const PLACES = [
   { name: 'The Theater', icon: '🎭', indoor: true, spotlight: true, sky: ['#1a0a0a', '#3e1010'], ground: '#5d3a1a', path: '#6d4425',
     people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🕺', '💃', '🧍', '🧍‍♀️'], props: ['🌹', '🎟️', '🍿', '🎻'],
     deco: [[0.06, 0.85, '🎭', 34], [0.94, 0.86, '🌹', 26], [0.55, 0.97, '🎟️', 18]] },
+  { name: 'The Launch Pad', icon: '🚀', rockets: true, sky: ['#0277bd', '#b3e5fc'], ground: '#9e9e9e', path: '#ffeb3b',
+    people: ['🚶', '🚶‍♀️', '🚶‍♂️', '🏃', '🏃‍♀️', '🧍', '🧍‍♀️'], props: ['📷', '🔭', '🧃', '📡'],
+    deco: [[0.06, 0.85, '📡', 36], [0.94, 0.86, '🚧', 30], [0.55, 0.97, '🔩', 18]] },
 ];
 const ZOO_ANIMALS = ['🦁', '🐯', '🦒', '🐼', '🦓', '🐵'];
 let lastShotX = 0;                                       // zoo animals turn to watch where you shot
@@ -121,6 +124,7 @@ const place = () => PLACES[Math.floor((level - 1) / 2) % PLACES.length];
 const poolBand = () => { const hz = horizon(), top = pocketTop(); return [hz + (top - hz) * 0.42, hz + (top - hz) * 0.72]; };   // where the Water Park pool is
 const SPOT_R = 90;   // The Theater: how wide the spotlight is
 const spotX = () => W / 2 + Math.sin(performance.now() / 2000) * W * 0.32;   // where the spotlight is right now
+const rocketPhase = () => (performance.now() / 1000) % 12;   // The Launch Pad: a rocket every 12 seconds (blast off at 9)
 
 // ---- Seasons (looks only): the game checks today's date ----
 let season = (() => { const m = new Date().getMonth(); return m === 9 ? 'fall' : m === 11 ? 'winter' : m === 1 ? 'love' : ''; })();
@@ -164,6 +168,21 @@ function drawPlace() {
   }
   ctx.fillStyle = here.ground; ctx.fillRect(0, hz, W, H);
 
+  if (here.name === 'The Launch Pad') {
+    const t = rocketPhase(), rx = W * 0.5, s = Math.min(90, hz * 0.7);
+    ctx.fillStyle = '#616161'; ctx.fillRect(rx - s * 0.9, hz - s * 1.1, 10, s * 1.1);   // launch tower
+    ctx.strokeStyle = '#424242'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let k = 0; k < 5; k++) { ctx.moveTo(rx - s * 0.9, hz - k * s * 0.22); ctx.lineTo(rx - s * 0.55, hz - k * s * 0.22 - s * 0.1); }
+    ctx.stroke();
+    ctx.fillStyle = '#757575'; ctx.fillRect(rx - s * 0.6, hz - 8, s * 1.2, 8);         // the pad
+    const up = t < 9 ? 0 : (t - 9) * (t - 9) * hz * 0.5;                              // blast off after a countdown
+    if (up < hz + s) {
+      ctx.save(); ctx.translate(rx, hz - s * 0.55 - up); ctx.rotate(-Math.PI / 4); emoji('🚀', 0, 0, s, false); ctx.restore();   // the emoji leans, so turn it to point straight up
+      if (t >= 8.5) for (let k = 0; k < 4; k++) emoji('🔥', rx + (k - 1.5) * 10, hz - s * 0.05 - up + Math.random() * 6, 22);   // flames
+    }
+    if (t >= 6 && t < 9) label(`T-${Math.ceil(9 - t)}`, rx, hz * 0.2, 26, '#ffeb3b');  // countdown
+    if (t >= 9 && t < 10.5 && !lowPower) { ctx.fillStyle = 'rgba(200,200,200,0.5)'; ctx.beginPath(); ctx.arc(rx, hz - 6, 30 + (t - 9) * 60, Math.PI, 0); ctx.fill(); }   // smoke cloud
+  }
   if (here.name === 'The Theater') {
     const top = pocketTop(), sx = spotX(), now = performance.now() / 1000;
     ctx.fillStyle = '#b71c1c';                                                       // big red curtains at the sides
@@ -903,5 +922,6 @@ const BOSSES = {
   'Dino Land':    ['🦕', 'Long-Neck', '🌿'],
   'Mushroom Forest': ['🐛', 'Giant Caterpillar', '🍄'],
   'The Theater':  ['🕴️', 'Magic Man', '🎩'],
+  'The Launch Pad': ['🛰️', 'Satellite Sam', '📡'],
 };
 const bossLook = () => BOSSES[place().name] || ['🚶‍♂️', 'Giant boss', '👑'];

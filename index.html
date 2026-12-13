@@ -304,6 +304,14 @@ function selectAnimal(i) {
 }
 const muteBtn = () => ({ x: W - 44, y: 30 });
 
+// Launch Pad: when a rocket blasts off, the ground rumbles and everyone stops to look (easy targets!).
+let lastRocket = 0;
+function rocketLaunch() {
+  shake = 0.6;
+  for (const q of people) if (!q.hit && !q.boss) { q.pause = Math.max(q.pause || 0, 1.5); q.dodgeTime = 0; }
+  addText(W / 2, horizon() + 50, 'BLAST OFF! 🚀 Everyone stops to look!', '#ffeb3b', 2);
+  sfx('boss');
+}
 // ---- Background music (optional, off at first): a little tune made with code ----
 let music = false, musicTimer = 0, musicStep = 0;
 try { music = localStorage.getItem('poopMusic') === '1'; } catch (e) {}
@@ -805,6 +813,7 @@ const ACHIEVEMENTS = [
   { id: 'mushroom', icon: '🍄', name: 'Fungi fun', how: 'Reach the Mushroom Forest' },
   { id: 'theater', icon: '🎭', name: 'Showtime', how: 'Reach the theater' },
   { id: 'spotlight', icon: '🔦', name: 'In the spotlight', how: 'Splat someone in the theater spotlight' },
+  { id: 'launchpad', icon: '🚀', name: 'Lift off', how: 'Reach the launch pad' },
   { id: 'bosses10', icon: '📖', name: 'Boss collector', how: 'Beat 10 different bosses (see the boss book)' },
   { id: 'pink3', icon: '💗', name: 'Pink party', how: 'Have 3 people pink at once (flamingo)' },
   { id: 'eagleeye', icon: '🦅', name: 'Eagle eye', how: 'Splat a golden person with the eagle' },
@@ -1503,7 +1512,7 @@ function startLevel() {
   state = 'play'; timeLeft = LEVEL_TIME; levelScore = 0; spawnTimer = 0; bossSpawned = false;
   powerups = []; powerTimer = 8; doubleTime = 0; superTime = 0; magnetTime = 0; streak = 0; streakTimer = 0; clouds = []; storms = []; traps = []; chomps = []; slowmoTime = 0; wind = 0; windTimer = 0; shuffleTimer = 10;
   reactTimer = 5;
-  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground', 'The Water Park': 'waterpark', 'Pumpkin Patch': 'pumpkin', 'The Aquarium': 'aquarium', 'The North Pole': 'northpole', 'Dino Land': 'dino', 'Mushroom Forest': 'mushroom', 'The Theater': 'theater' }[place().name];
+  const placeId = { 'The Beach': 'beach', 'The School': 'school', 'The Zoo': 'zoo', 'The Carnival': 'carnival', 'The Mall': 'mall', 'The Farm': 'farm', 'The Moon': 'moon', 'The Reef': 'reef', 'The Mountain': 'mountain', 'The City': 'city', 'The Jungle': 'jungle', 'The Desert': 'desert', 'The Harbor': 'harbor', 'Candy Town': 'candy', 'The Haunted House': 'haunted', 'The Castle': 'castle', 'The Stadium': 'stadium', 'The Volcano': 'volcano', 'The Space Station': 'station', 'The Ice Rink': 'rink', 'Blossom Garden': 'garden', 'The Museum': 'museum', 'Cloud Kingdom': 'clouds', 'The Campsite': 'camp', 'The Train Station': 'train', 'Wild West Town': 'west', 'The Playground': 'playground', 'The Water Park': 'waterpark', 'Pumpkin Patch': 'pumpkin', 'The Aquarium': 'aquarium', 'The North Pole': 'northpole', 'Dino Land': 'dino', 'Mushroom Forest': 'mushroom', 'The Theater': 'theater', 'The Launch Pad': 'launchpad' }[place().name];
   if (placeId) unlock(placeId);
   if (mode === 'normal') dailyEvent('level', level);   // free play can't skip ahead for the challenge
   people = []; poops = []; splats = []; texts = [];
@@ -1599,6 +1608,11 @@ function update(dt) {
   if (place().windy) {                                 // the wind changes every 6 seconds
     if ((windTimer -= dt) <= 0) { wind = (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 50); windTimer = 6; }
   } else wind = 0;
+  if (place().rockets) {                               // Launch Pad: watch the rocket blast off
+    const ph = rocketPhase();
+    if (lastRocket < 9 && ph >= 9) rocketLaunch();
+    lastRocket = ph;
+  }
   if (surprise === 'shuffle' && !tut && (shuffleTimer -= dt) <= 0) {   // animal-shuffle day: a new animal every 10 seconds
     shuffleTimer = 10;
     const mine = ANIMALS.filter((x, i) => isOwned(x) && i !== current);
@@ -1861,11 +1875,11 @@ function drawShop() {
 }
 // ---- How to play: a few pages, tap to go to the next one ----
 // ---- What's new: shown once after each update, tap to close ----
-const VERSION = '2026-12-13b';                         // change this after each update so the note shows again
+const VERSION = '2026-12-13c';                         // change this after each update so the note shows again
 const NEWS = [
+  ['🚀', 'The Launch Pad', 'Blast off! Everyone stops to look'],
   ['🎭', 'The Theater', 'Splats in the spotlight score double!'],
   ['🧲', 'Magnet power-up', 'Your poops chase people for 8 seconds'],
-  ['🎵', 'Music', 'Turn on a little tune (pause screen, or N)'],
   ['🦕', 'Dino Land', 'Dinosaurs, a volcano and the Long-Neck'],
   ['🎅', 'The North Pole', 'Northern lights and a Giant Reindeer'],
   ['🐊', 'Crocodile', 'New in the shop: SNAP! Big jaws'],
